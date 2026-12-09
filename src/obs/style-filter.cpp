@@ -5,6 +5,7 @@
 #include "obs/effects.hpp"
 #include "obs/scene-items.hpp"
 
+#include <graphics/matrix4.h>
 #include <obs-module.h>
 
 #include <algorithm>
@@ -456,6 +457,42 @@ void drawResult(gs_texture_t *texture, uint32_t width, uint32_t height)
 	gs_set_linear_srgb(previousLinear);
 }
 
+// A crop side to the nearest pixel. OBS's crops are whole pixels; a transition that flies an
+// element from one crop to another (FlyingLayers) goes through the ones in between.
+bool whole(double v, double &out)
+{
+	out = std::max(0.0, std::round(v));
+	return v > -0.01;
+}
+
+// The crop of the scene item this draw is for, read from where OBS draws: a cropped item draws
+// its source into a texture as big as what is left, scaled up and moved back by the crop
+// (obs-scene.c, render_item). Every other draw (a scene in Program, the Multiview, a projector,
+// the filter's own preview, an item without crop) gives zero. The filter must come last in the
+// source's chain: a filter after it draws it into its own texture, without the item's crop.
+// A transition that draws a cropped layer itself gets the same by drawing it the same way.
+Padding drawCrop(uint32_t width, uint32_t height)
+{
+	gs_rect viewport;
+	gs_get_viewport(&viewport);
+	matrix4 m;
+	gs_matrix_get(&m);
+	if (viewport.cx <= 0 || viewport.cy <= 0 || (uint32_t)viewport.cx > width || (uint32_t)viewport.cy > height)
+		return {};
+	if (std::fabs(m.x.y) > 1e-6f || std::fabs(m.y.x) > 1e-6f || m.x.x <= 0.0f || m.y.y <= 0.0f)
+		return {};
+	const double sx = (double)width / viewport.cx;
+	const double sy = (double)height / viewport.cy;
+	if (std::fabs(m.x.x - sx) > 1e-4 * sx || std::fabs(m.y.y - sy) > 1e-4 * sy)
+		return {};
+	double left, top, right, bottom;
+	if (!whole(-m.t.x / m.x.x, left) || !whole(-m.t.y / m.y.y, top))
+		return {};
+	if (!whole((double)width - viewport.cx - left, right) || !whole((double)height - viewport.cy - top, bottom))
+		return {};
+	return {(int)left, (int)top, (int)right, (int)bottom};
+}
+
 void render(void *data, gs_effect_t *)
 {
 	auto *f = static_cast<Filter *>(data);
@@ -481,6 +518,7 @@ void render(void *data, gs_effect_t *)
 	}
 	const uint32_t width = cw + (uint32_t)(room.left + room.right);
 	const uint32_t height = ch + (uint32_t)(room.top + room.bottom);
+	const Padding crop = drawCrop(width, height);
 
 	gs_texture_t *input = capture(f, target, parent, cw, ch);
 	if (!input)
@@ -497,6 +535,14 @@ void render(void *data, gs_effect_t *)
 		setTexture(effect, "image", input);
 		setVec2(effect, "content_offset", (float)room.left, (float)room.top);
 		setVec2(effect, "content_size", (float)cw, (float)ch);
+		// What the items' crop leaves of the source, at least one pixel.
+		const float x0 = std::clamp((float)crop.left, 0.0f, (float)cw - 1.0f);
+		const float y0 = std::clamp((float)crop.top, 0.0f, (float)ch - 1.0f);
+		const float x1 = std::clamp((float)cw - (float)crop.right, x0 + 1.0f, (float)cw);
+		const float y1 = std::clamp((float)ch - (float)crop.bottom, y0 + 1.0f, (float)ch);
+		vec4 shape;
+		vec4_set(&shape, x0, y0, x1, y1);
+		gs_effect_set_vec4(gs_effect_get_param_by_name(effect, "shape_rect"), &shape);
 		vec4 radius;
 		vec4_set(&radius, p.radius[0], p.radius[1], p.radius[2], p.radius[3]);
 		gs_effect_set_vec4(gs_effect_get_param_by_name(effect, "radius"), &radius);
@@ -735,6 +781,24 @@ style::Padding addedRoom(obs_source_t *filter)
 		return {};
 	std::lock_guard<std::mutex> guard(f->lock);
 	return f->active;
+}
+
+bool followsCrop(obs_source_t *source)
+{
+	// Filters come from the first applied to the last: the last one on is drawn with the crop.
+	obs_source_t *last = nullptr;
+	if (source)
+		obs_source_enum_filters(
+			source,
+			[](obs_source_t *, obs_source_t *filter, void *param) {
+				if (obs_source_enabled(filter))
+					*static_cast<obs_source_t **>(param) = filter;
+			},
+			&last);
+	if (!last)
+		return false;
+	const char *id = obs_source_get_unversioned_id(last);
+	return id && strcmp(id, kId) == 0;
 }
 
 style::Padding sourceRoom(obs_source_t *source)

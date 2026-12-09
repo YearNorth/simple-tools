@@ -55,6 +55,16 @@ Con **Allarga l'area per bordo, ombra e bagliore** attivo (così è all'inizio) 
 
 Disattiva **Allarga l'area** su una sorgente che riempie tutto lo schermo: lì lo spazio in più finirebbe fuori dal canvas, e gli effetti restano dentro il contenuto.
 
+### 4.5 Ritaglio
+
+Se ritagli l'elemento (Alt mentre trascini un bordo nella preview, oppure **Modifica trasformazione**), angoli arrotondati, bordo, ombra e bagliore vanno attorno alla parte che resta, anche sui lati tagliati. Il contenuto non si sposta e il ritaglio toglie gli stessi pixel di sempre.
+
+Ogni elemento segue il suo ritaglio: la stessa sorgente, o la stessa scena annidata, può comparire ritagliata in una scena e intera in un'altra. Dove è mostrata da sola (in Program, nel Multiview, in un proiettore, nell'anteprima dei filtri) è sempre intera.
+
+Stile deve essere l'ultimo filtro attivo della sorgente: un filtro dopo di lui la disegna senza il ritaglio dell'elemento, e allora il ritaglio taglia bordo e ombra come in OBS senza SimpleTools.
+
+Nelle transizioni di OBS l'elemento resta com'è nella scena. Con FlyingLayers serve la 1.0.1 o successiva: con le versioni prima, durante il volo gli angoli sul lato ritagliato spariscono e tornano a fine transizione.
+
 ## 5. Il pannello
 
 Il pannello lavora sugli elementi selezionati nella scena in modifica: la scena in Preview se lo Studio Mode è attivo, altrimenti quella in Program. In fondo dice quanti elementi sono selezionati e in quale scena.
@@ -150,10 +160,11 @@ Prima togli i filtri Stile dalle sorgenti, così la posizione degli elementi tor
 
 Se disinstalli lasciando i filtri, gli elementi restano spostati dello spazio che il filtro aggiungeva: OBS mostra la sorgente senza filtro e il contenuto si sposta di qualche pixel verso l'alto a sinistra.
 
-## 9. Limiti della versione 0.1.0
+## 9. Limiti della versione 0.1.1
 
 - Le guide trascinate e le aree di sicurezza sono le stesse in tutte le scene.
 - Disponi mette gli elementi nelle caselle per la loro misura attuale e non ricorda la disposizione: se aggiungi un elemento, premi di nuovo la disposizione.
+- Stile segue il ritaglio solo se è l'ultimo filtro attivo della sorgente (sezione 4.5).
 - Lo spazio di Stile si misura in pixel della sorgente: su una sorgente ridotta molto nella scena, il bordo appare più sottile.
 - Provato in OBS 33.0.1 su macOS (Apple Silicon) e su Windows 11 ARM con OBS x64 in emulazione; non ancora su un PC Windows x64 né con HDR (vedi [COMPATIBILITY.md](COMPATIBILITY.md)).
 

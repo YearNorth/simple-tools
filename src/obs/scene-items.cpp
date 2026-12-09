@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 namespace simpletools::sceneitems {
 
@@ -74,10 +75,20 @@ Element measure(obs_sceneitem_t *item, obs_sceneitem_t *group)
 	e.visualCenterY = crop.top + cy / 2;
 
 	const style::Padding room = stylefilter::sourceRoom(source);
-	const double x0 = std::clamp((double)room.left - crop.left, 0.0, cx);
-	const double y0 = std::clamp((double)room.top - crop.top, 0.0, cy);
-	const double x1 = std::clamp(width - room.right - crop.left, x0, cx);
-	const double y1 = std::clamp(height - room.bottom - crop.top, y0, cy);
+	double x0, y0, x1, y1;
+	if (stylefilter::followsCrop(source)) {
+		// The Style filter cuts the content by the crop and keeps its room round what is left.
+		x0 = std::clamp((double)room.left, 0.0, cx);
+		y0 = std::clamp((double)room.top, 0.0, cy);
+		x1 = std::clamp(cx - room.right, x0, cx);
+		y1 = std::clamp(cy - room.bottom, y0, cy);
+	} else {
+		// The crop cuts the room first, then the content.
+		x0 = std::clamp((double)room.left - crop.left, 0.0, cx);
+		y0 = std::clamp((double)room.top - crop.top, 0.0, cy);
+		x1 = std::clamp(width - room.right - crop.left, x0, cx);
+		y1 = std::clamp(height - room.bottom - crop.top, y0, cy);
+	}
 	e.content = canvasBox(item, group, x0, y0, x1, y1);
 	e.contentCenterX = crop.left + (x0 + x1) / 2;
 	e.contentCenterY = crop.top + (y0 + y1) / 2;
@@ -300,6 +311,24 @@ void move(const std::vector<Element> &elements, const std::vector<align::Move> &
 	for (const align::Move &m : moves)
 		changes.push_back({1.0, m.dx, m.dy});
 	transform(elements, changes, true, action);
+}
+
+namespace {
+
+bool refreshItem(obs_scene_t *, obs_sceneitem_t *item, void *)
+{
+	if (obs_sceneitem_is_group(item))
+		obs_sceneitem_group_enum_items(item, refreshItem, nullptr);
+	obs_sceneitem_force_update_transform(item);
+	return true;
+}
+
+} // namespace
+
+void refreshTransforms(obs_source_t *scene)
+{
+	if (obs_scene_t *s = scene ? obs_scene_from_source(scene) : nullptr)
+		obs_scene_enum_items(s, refreshItem, nullptr);
 }
 
 void shift(const std::vector<Element> &elements, const align::Move &move)

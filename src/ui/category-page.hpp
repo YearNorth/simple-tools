@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 YearNorth
-// One category of the panel, as a page that takes the whole panel: a title with an x that goes
-// back to the categories, then the settings, a label on the left of each row. It stays open while
+// One category of the panel, as a page that takes the whole panel: the settings, a label on the
+// left of each row, and an x on the right of the first row that goes back to the categories. It stays open while
 // the operator works in OBS.
 #pragma once
 
@@ -33,7 +33,10 @@ protected:
 	void keyPressEvent(QKeyEvent *event) override;
 
 private:
+	int spanTo(int column) const;
+
 	QGridLayout *grid_ = nullptr;
+	QPushButton *close_ = nullptr;
 	int rows_ = 0;
 };
 

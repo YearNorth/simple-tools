@@ -43,23 +43,28 @@ VertData VSDefault(VertData v_in)
 
 uniform float2 content_offset; // Where the source starts in the grown frame.
 uniform float2 content_size;
+// The part of the source that is shown, in the source's pixels: left, top, right, bottom. All of
+// it, or less when the scene item crops it (the crop comes after the filter, so the shape is cut
+// here and the effects go round what is left).
+uniform float4 shape_rect;
 uniform float4 radius; // Top left, top right, bottom right, bottom left.
 
 float4 PSMask(VertData v_in) : TARGET
 {
 	float2 p = v_in.uv * frame_size - content_offset;
-	if (p.x < 0.0 || p.y < 0.0 || p.x > content_size.x || p.y > content_size.y)
+	if (p.x < shape_rect.x || p.y < shape_rect.y || p.x > shape_rect.z || p.y > shape_rect.w)
 		return float4(0.0, 0.0, 0.0, 0.0);
 	float4 color = image.Sample(linearClamp, p / content_size);
 
-	float2 half_size = content_size * 0.5;
-	bool left = p.x < half_size.x;
-	bool top = p.y < half_size.y;
+	float2 half_size = (shape_rect.zw - shape_rect.xy) * 0.5;
+	float2 centre = shape_rect.xy + half_size;
+	bool left = p.x < centre.x;
+	bool top = p.y < centre.y;
 	float r = top ? (left ? radius.x : radius.y) : (left ? radius.w : radius.z);
 	r = min(r, min(half_size.x, half_size.y));
 	if (r <= 0.0)
 		return color;
-	float2 q = abs(p - half_size) - (half_size - float2(r, r));
+	float2 q = abs(p - centre) - (half_size - float2(r, r));
 	float outside = length(max(q, float2(0.0, 0.0))) + min(max(q.x, q.y), 0.0) - r;
 	return color * saturate(0.5 - outside);
 }

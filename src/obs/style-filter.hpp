@@ -21,6 +21,10 @@ style::Padding addedRoom(obs_source_t *filter);
 // The room all the Style filters of a source add.
 style::Padding sourceRoom(obs_source_t *source);
 
+// Whether a source's last filter on is a Style: then a scene item's crop reaches it, cuts the
+// content, and the room stays round what is left.
+bool followsCrop(obs_source_t *source);
+
 // The style a filter's settings describe, every setting written out (defaults too), without what
 // the filter keeps for itself: what is copied, pasted and saved as a preset. A new reference.
 obs_data_t *styleSettings(obs_data_t *filterSettings);

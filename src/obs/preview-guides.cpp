@@ -590,6 +590,31 @@ void PreviewGuides::endElementDrag()
 
 bool PreviewGuides::dragElement(QMouseEvent *event)
 {
+	// Put back, moved by OBS and snapped as one step under the scene's lock, which its drawing
+	// takes too: a frame drawn between the steps showed the element unsnapped, and near a line it
+	// flickered between the two places.
+	obs_source_t *scene = sceneitems::editedScene();
+	struct Step {
+		PreviewGuides *self;
+		QMouseEvent *event;
+		obs_source_t *scene;
+	} step{this, event, scene};
+	if (obs_scene_t *s = scene ? obs_scene_from_source(scene) : nullptr)
+		obs_scene_atomic_update(
+			s,
+			[](void *data, obs_scene_t *) {
+				auto *st = static_cast<Step *>(data);
+				st->self->moveAndSnap(st->event, st->scene);
+			},
+			&step);
+	else
+		moveAndSnap(event, nullptr);
+	obs_source_release(scene);
+	return true;
+}
+
+void PreviewGuides::moveAndSnap(QMouseEvent *event, obs_source_t *scene)
+{
 	// Back to where OBS left them, so that its move starts from its own place.
 	sceneitems::shift(shifted_, {-applied_.dx, -applied_.dy});
 	sceneitems::releaseAll(shifted_);
@@ -607,10 +632,11 @@ bool PreviewGuides::dragElement(QMouseEvent *event)
 	}
 	// With Ctrl (Cmd on a Mac) held, as for OBS's own snapping: no snap.
 	if (!s.snap || (event->modifiers() & Qt::ControlModifier))
-		return true;
-	obs_source_t *scene = sceneitems::editedScene();
+		return;
+	// Measured where OBS has just put them, not where the last frame drew them: with the old
+	// boxes the snap was off by the last move, and the element jumped back and forth.
+	sceneitems::refreshTransforms(scene);
 	std::vector<sceneitems::Element> elements = sceneitems::selected(scene);
-	obs_source_release(scene);
 	// Dragged: moved, at the same size and rotation. The selection moves as one block.
 	std::vector<sceneitems::Element> dragged;
 	std::vector<const void *> skip;
@@ -641,7 +667,7 @@ bool PreviewGuides::dragElement(QMouseEvent *event)
 		dragged.push_back(e);
 	}
 	if (dragged.empty())
-		return true;
+		return;
 	if (!linesFound_) {
 		obs_video_info ovi;
 		if (obs_get_video_info(&ovi))
@@ -653,9 +679,10 @@ bool PreviewGuides::dragElement(QMouseEvent *event)
 	const double threshold = s.threshold * ratio / std::max(viewScale, 0.01);
 	const align::Move m = guides::snap(block, dragLines_, threshold);
 	sceneitems::shift(dragged, m);
+	if (!m.isZero())
+		sceneitems::refreshTransforms(scene); // Drawn snapped from the next frame on.
 	shifted_ = std::move(dragged);
 	applied_ = m;
-	return true;
 }
 
 void PreviewGuides::hover(QMouseEvent *event)

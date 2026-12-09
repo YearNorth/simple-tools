@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.1 — 9 dicembre 2026 · Stile e ritaglio / Style and crop
+
+- **Stile segue il ritaglio dell'elemento.** Con un elemento ritagliato, angoli arrotondati, bordo, ombra e bagliore vanno attorno alla parte che resta, anche sui lati tagliati; prima il ritaglio li tagliava via. Il contenuto non si sposta. Ogni elemento segue il suo ritaglio, anche con ritagli diversi della stessa sorgente o di una scena annidata; dove la sorgente è mostrata da sola (Program, Multiview, proiettori) resta intera. Serve che Stile sia l'ultimo filtro attivo. Anche in volo con FlyingLayers 1.0.1.
+- **Allinea e Disponi** misurano il contenuto ritagliato, senza lo spazio degli effetti.
+- **Aggancio più fluido.** Trascinando un elemento vicino a una linea, a volte un fotogramma lo mostrava nel punto non agganciato e il movimento scattava. Ora ogni spostamento è disegnato già agganciato, anche dentro i gruppi.
+- Le pagine del pannello non ripetono più il titolo della categoria: la × per tornare ai pulsanti sta a destra della prima riga, e la pagina è più bassa di una riga.
+
+---
+
+- **Style follows the element's crop.** With a cropped element, rounded corners, stroke, shadow and glow go round the part that is left, on the cut sides too; before, the crop cut them off. The content does not move. Each element follows its own crop, with different crops of the same source or of a nested scene too; where the source is shown by itself (Program, Multiview, projectors) it stays whole. Style must be the last active filter. In flight with FlyingLayers 1.0.1 too.
+- **Align and Arrange** measure the cropped content, without the effects' room.
+- **Smoother snapping.** Dragging an element near a line, a frame sometimes showed it where it was before the snap, and the movement jerked. Now each move is drawn already snapped, inside groups too.
+- The panel's pages no longer repeat the category's title: the × that goes back to the buttons sits on the right of the first row, and the page is one row shorter.
+
 ## 0.1.0 — 9 dicembre 2026 · Prima versione / First release
 
 - **Filtro Stile**, l'unico filtro del plugin, per sorgenti e scene: sfocatura, angoli arrotondati (lo stesso raggio per tutti o uno per angolo), bordo esterno, centrato o interno, ombra (colore, distanza, angolo della luce, morbidezza, estensione), bagliore esterno e bagliore interno, con raggio e intensità. Tutti gli effetti in un filtro solo, calcolati insieme sulla GPU dalla forma della sorgente: il bordo segue anche gli angoli arrotondati e le parti trasparenti, per esempio di un logo.

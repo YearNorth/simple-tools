@@ -75,6 +75,7 @@ private:
 	void recordPoses();
 	// An element dragged by OBS, moved to the nearest line after each of OBS's moves.
 	bool dragElement(QMouseEvent *event);
+	void moveAndSnap(QMouseEvent *event, obs_source_t *scene);
 	void endElementDrag();
 	// Guides dragged from the rulers and in the preview. Each returns true when it took the event.
 	bool pressGuide(QObject *from, QMouseEvent *event);

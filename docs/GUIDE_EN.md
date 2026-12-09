@@ -55,6 +55,16 @@ With **Grow the area for stroke, shadow and glow** on (the default) the source g
 
 Turn **Grow the area** off on a source that fills the whole screen: there the extra room would fall outside the canvas, and the effects stay inside the content.
 
+### 4.5 Crop
+
+If you crop the element (Alt while dragging an edge in the preview, or **Edit Transform**), rounded corners, stroke, shadow and glow go round the part that is left, on the cut sides too. The content does not move and the crop removes the same pixels as always.
+
+Each element follows its own crop: the same source, or the same nested scene, can appear cropped in one scene and whole in another. Where it is shown by itself (in Program, the Multiview, a projector, the filters' preview) it is always whole.
+
+Style must be the source's last active filter: a filter after it draws the source without the element's crop, and then the crop cuts stroke and shadow as in OBS without SimpleTools.
+
+In OBS's transitions the element stays as it is in the scene. With FlyingLayers you need 1.0.1 or later: with earlier versions, in flight the corners on the cropped side disappear and come back at the end of the transition.
+
 ## 5. The panel
 
 The panel works on the selected elements of the scene being edited: the Preview scene when Studio Mode is on, otherwise the Program scene. At the bottom it says how many elements are selected and in which scene.
@@ -150,10 +160,11 @@ First remove the Style filters from your sources, so element positions go back t
 
 If you uninstall and leave the filters, elements stay offset by the room the filter added: OBS shows the source without the filter and the content moves a few pixels up and to the left.
 
-## 9. Limits of version 0.1.0
+## 9. Limits of version 0.1.1
 
 - Dragged guides and safe areas are the same in every scene.
 - Arrange places the elements in cells by their current size and does not remember the layout: after adding an element, press the layout again.
+- Style follows the crop only when it is the source's last active filter (section 4.5).
 - Style room is measured in source pixels: on a source scaled down a lot in the scene, the stroke looks thinner.
 - Tried in OBS 33.0.1 on macOS (Apple Silicon) and on Windows 11 ARM with OBS x64 under emulation; not yet on a Windows x64 PC nor with HDR (see [COMPATIBILITY.md](COMPATIBILITY.md)).
 

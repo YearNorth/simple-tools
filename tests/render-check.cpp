@@ -336,6 +336,98 @@ int main(int argc, char **argv)
 		      "centred, scaled and rotated item: content centre in place");
 	}
 
+	// ---- The items' crop: each draw follows its own item --------------------------------------
+	// The top left item (pos 493,293, scale 1) is cropped by 50 on the left: what is left of the
+	// content starts at canvas x 500 (493 + 7 of room), with its corner, stroke and shadow.
+	{
+		obs_sceneitem_crop crop = {50, 0, 0, 0};
+		obs_sceneitem_set_crop(item, &crop);
+		settle();
+		Pixels scene = draw(sceneSource);
+		check(pixelIs(scene, 570, 350, 255, 0, 0, 255), "crop: inside, the source");
+		check(pixelIs(scene, 501, 301, 0, 0, 0, 0), "crop: the corner of what is left is rounded");
+		check(pixelIs(scene, 497, 350, 255, 255, 255, 255), "crop: the stroke along the cut edge");
+		check(pixelIs(scene, 492, 350, 0, 0, 0, 0), "crop: outside the item, nothing");
+
+		// The same source drawn by itself (a projector, the filter's preview, a scene in Program)
+		// is not cropped: the whole source, styled as before.
+		const Pixels alone = draw(source);
+		check(pixelIs(alone, 58, 8, 255, 0, 0, 255), "crop: drawn by itself, the whole source");
+		check(pixelIs(alone, 8, 8, 0, 0, 0, 0), "crop: drawn by itself, its own corner");
+
+		// Another item of the same source with another crop: each item gets its own.
+		obs_sceneitem_crop other = {20, 0, 0, 0};
+		obs_sceneitem_set_crop(centred, &other);
+		settle();
+		scene = draw(sceneSource);
+		check(pixelIs(scene, 501, 301, 0, 0, 0, 0) && pixelIs(scene, 497, 350, 255, 255, 255, 255),
+		      "different crops: the first item still follows its own");
+
+		obs_sceneitem_select(item, true);
+		obs_sceneitem_select(centred, false);
+		auto elements = sceneitems::selected(sceneSource);
+		const bool one = elements.size() == 1;
+		check(one && std::fabs(elements[0].content.left - 500) < 0.6 && std::fabs(elements[0].content.right - 650) < 0.6 &&
+			      std::fabs(elements[0].content.top - 300) < 0.6 && std::fabs(elements[0].content.bottom - 400) < 0.6,
+		      "crop: content box is what is left, without the room");
+		sceneitems::releaseAll(elements);
+
+		// A scene with a Style, nested cropped in another scene and also drawn by itself.
+		obs_source_t *outer = obs_source_create("scene", "Outer", nullptr, nullptr);
+		obs_sceneitem_t *nested = obs_scene_add(obs_scene_from_source(outer), sceneSource);
+		obs_data_t *ns = obs_data_create();
+		obs_data_set_int(ns, "corner_radius", 40);
+		obs_source_t *sceneStyle = obs_source_create("yearnorth_simpletools_style", "Scene style", ns, nullptr);
+		obs_data_release(ns);
+		obs_source_filter_add(sceneSource, sceneStyle);
+		obs_sceneitem_crop half = {560, 320, 0, 0}; // The cut goes through the red item.
+		obs_sceneitem_set_crop(nested, &half);
+		vec2 zero;
+		vec2_set(&zero, 0.0f, 0.0f);
+		obs_sceneitem_set_pos(nested, &zero);
+		settle();
+		const Pixels whole = draw(sceneSource);
+		check(whole.width == 1920 && pixelIs(whole, 510, 350, 255, 0, 0, 255),
+		      "nested scene drawn by itself: not cut by the crop it has elsewhere");
+		const Pixels inOuter = draw(outer);
+		check(pixelIs(inOuter, 1, 1, 0, 0, 0, 0) && pixelIs(inOuter, 40, 40, 255, 0, 0, 255),
+		      "nested scene, cropped: the corner of what is left is rounded");
+		obs_source_filter_remove(sceneSource, sceneStyle);
+		obs_source_release(sceneStyle);
+		obs_sceneitem_remove(nested);
+		obs_source_release(outer);
+
+		obs_sceneitem_crop none = {0, 0, 0, 0};
+		obs_sceneitem_set_crop(item, &none);
+		obs_sceneitem_set_crop(centred, &none);
+		settle();
+	}
+
+	// ---- Measured right after a move, as the snap while dragging does ------------------------
+	{
+		obs_sceneitem_select(item, true);
+		obs_sceneitem_select(centred, false);
+		auto before = sceneitems::selected(sceneSource);
+		const double left = before.empty() ? 0.0 : before[0].content.left;
+		sceneitems::releaseAll(before);
+		vec2 pos = itemPos(item);
+		pos.x += 37.0f;
+		obs_sceneitem_set_pos(item, &pos); // No frame in between, as during a drag.
+		auto stale = sceneitems::selected(sceneSource);
+		const bool late = !stale.empty() && std::fabs(stale[0].content.left - left) < 0.6;
+		sceneitems::releaseAll(stale);
+		sceneitems::refreshTransforms(sceneSource);
+		auto now = sceneitems::selected(sceneSource);
+		check(!now.empty() && std::fabs(now[0].content.left - (left + 37.0)) < 0.6,
+		      "drag: measured where the element is now, not where the last frame drew it");
+		std::printf("     (without the refresh it measured the old place: %s)\n", late ? "yes" : "no");
+		sceneitems::releaseAll(now);
+		pos.x -= 37.0f;
+		obs_sceneitem_set_pos(item, &pos);
+		obs_sceneitem_select(item, false);
+		settle();
+	}
+
 	// ---- Turning it off and removing it put everything back ------------------------------------
 	obs_source_set_enabled(style, false);
 	settle();

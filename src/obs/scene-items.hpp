@@ -45,6 +45,11 @@ std::vector<Element> visible(obs_source_t *scene);
 // Locked elements are not moved.
 void move(const std::vector<Element> &elements, const std::vector<align::Move> &moves, const QString &action);
 
+// OBS works out where an item is drawn (its draw transform) at the next frame, not when its
+// position changes: this does it now for every item of the scene, groups' contents too, so the
+// boxes measured next are where the items are.
+void refreshTransforms(obs_source_t *scene);
+
 // Moves elements on the canvas without an undo step: while OBS drags them, whose own step for the
 // drag then holds the final place. Locked elements are not moved.
 void shift(const std::vector<Element> &elements, const align::Move &move);

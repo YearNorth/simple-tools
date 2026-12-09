@@ -1,0 +1,9 @@
+.deps
+build*/
+release/
+.DS_Store
+CMakeUserPresets.json
+*.user
+__pycache__/
+# Note interne, non pubbliche
+SimpleTools - Idee.md

@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 YearNorth
+// The Style filter (src/obs/style-filter.cpp), in passes:
+// (The source may be blurred first, with blur.effect.)
+//   Mask      the source in the grown frame, with its rounded corners;
+//   Seed      every pixel of the shape (or of the space around it) marks itself;
+//   Jump      jump flooding: each pixel keeps the nearest mark among its neighbours at a distance;
+//   Composite shadow, glow and stroke from the distances, the source on top.
+// Colours are premultiplied, as OBS's textures are. Distances are in pixels.
+
+uniform float4x4 ViewProj;
+uniform texture2d image;
+uniform float2 frame_size; // Of the texture being drawn, in pixels.
+
+sampler_state pointClamp {
+	Filter = Point;
+	AddressU = Clamp;
+	AddressV = Clamp;
+};
+
+// For the source in Mask: at pixel centres it reads exactly the pixel, and a blur made at a
+// smaller size comes back smooth.
+sampler_state linearClamp {
+	Filter = Linear;
+	AddressU = Clamp;
+	AddressV = Clamp;
+};
+
+struct VertData {
+	float4 pos : POSITION;
+	float2 uv : TEXCOORD0;
+};
+
+VertData VSDefault(VertData v_in)
+{
+	VertData v_out;
+	v_out.pos = mul(float4(v_in.pos.xyz, 1.0), ViewProj);
+	v_out.uv = v_in.uv;
+	return v_out;
+}
+
+// ---- Mask -------------------------------------------------------------------------------------
+
+uniform float2 content_offset; // Where the source starts in the grown frame.
+uniform float2 content_size;
+uniform float4 radius; // Top left, top right, bottom right, bottom left.
+
+float4 PSMask(VertData v_in) : TARGET
+{
+	float2 p = v_in.uv * frame_size - content_offset;
+	if (p.x < 0.0 || p.y < 0.0 || p.x > content_size.x || p.y > content_size.y)
+		return float4(0.0, 0.0, 0.0, 0.0);
+	float4 color = image.Sample(linearClamp, p / content_size);
+
+	float2 half_size = content_size * 0.5;
+	bool left = p.x < half_size.x;
+	bool top = p.y < half_size.y;
+	float r = top ? (left ? radius.x : radius.y) : (left ? radius.w : radius.z);
+	r = min(r, min(half_size.x, half_size.y));
+	if (r <= 0.0)
+		return color;
+	float2 q = abs(p - half_size) - (half_size - float2(r, r));
+	float outside = length(max(q, float2(0.0, 0.0))) + min(max(q.x, q.y), 0.0) - r;
+	return color * saturate(0.5 - outside);
+}
+
+// ---- Seed and Jump ----------------------------------------------------------------------------
+
+uniform float seed_inside; // 1: the marks are the space around the shape, for inner distances.
+
+float4 PSSeed(VertData v_in) : TARGET
+{
+	float alpha = image.Sample(pointClamp, v_in.uv).a;
+	bool mark = seed_inside > 0.5 ? alpha < 0.5 : alpha >= 0.5;
+	float2 p = v_in.uv * frame_size;
+	return mark ? float4(p, 0.0, 1.0) : float4(-1.0, -1.0, 0.0, 1.0);
+}
+
+uniform float jump; // Distance to the neighbours, in pixels.
+
+// x, y: the nearest mark so far; z: its squared distance.
+float3 nearer(float3 best, float2 uv, float2 p)
+{
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0)
+		return best;
+	float2 mark = image.Sample(pointClamp, uv).xy;
+	if (mark.x < 0.0)
+		return best;
+	float2 d = mark - p;
+	float d2 = dot(d, d);
+	return d2 < best.z ? float3(mark, d2) : best;
+}
+
+float4 PSJump(VertData v_in) : TARGET
+{
+	float2 p = v_in.uv * frame_size;
+	float2 step_uv = float2(jump, jump) / frame_size;
+	float3 best = float3(-1.0, -1.0, 1e20);
+	best = nearer(best, v_in.uv, p);
+	best = nearer(best, v_in.uv + float2(-step_uv.x, -step_uv.y), p);
+	best = nearer(best, v_in.uv + float2(0.0, -step_uv.y), p);
+	best = nearer(best, v_in.uv + float2(step_uv.x, -step_uv.y), p);
+	best = nearer(best, v_in.uv + float2(-step_uv.x, 0.0), p);
+	best = nearer(best, v_in.uv + float2(step_uv.x, 0.0), p);
+	best = nearer(best, v_in.uv + float2(-step_uv.x, step_uv.y), p);
+	best = nearer(best, v_in.uv + float2(0.0, step_uv.y), p);
+	best = nearer(best, v_in.uv + float2(step_uv.x, step_uv.y), p);
+	return float4(best.xy, 0.0, 1.0);
+}
+
+// ---- Composite --------------------------------------------------------------------------------
+
+uniform texture2d field_out; // Nearest pixel of the shape.
+uniform texture2d field_in;  // Nearest pixel around the shape.
+uniform float use_out;
+uniform float use_in;
+
+uniform float4 stroke_color;
+uniform float stroke_outer; // Extent outside the edge; 0: none.
+uniform float stroke_inner; // Extent inside the edge; 0: none.
+
+uniform float4 shadow_color; // Alpha 0: no shadow.
+uniform float2 shadow_offset;
+uniform float shadow_spread;
+uniform float shadow_soft;
+
+uniform float4 glow_color;
+uniform float glow_radius; // 0: none.
+uniform float glow_intensity; // Gain on the falloff: 1 plain, more fuller, less fainter.
+uniform float4 inner_glow_color;
+uniform float inner_glow_radius; // 0: none.
+uniform float inner_glow_intensity;
+
+// From a pixel's centre to the edge of the shape, outside it: 0.5 for a pixel just outside, -0.5
+// for a pixel of the shape. Far away when there is no shape.
+float distance_out(float2 p)
+{
+	float2 uv = clamp(p / frame_size, float2(0.0, 0.0), float2(1.0, 1.0));
+	float2 mark = field_out.Sample(pointClamp, uv).xy;
+	if (mark.x < 0.0)
+		return 1e6;
+	return distance(mark, p) - 0.5;
+}
+
+// The same inside the shape: 0.5 for a pixel on its edge. The frame's border counts as an edge.
+float distance_in(float2 p)
+{
+	float border = min(min(p.x, p.y), min(frame_size.x - p.x, frame_size.y - p.y));
+	float2 mark = field_in.Sample(pointClamp, p / frame_size).xy;
+	float d = mark.x < 0.0 ? 1e6 : distance(mark, p) - 0.5;
+	return min(d, border);
+}
+
+float4 paint(float4 color, float coverage)
+{
+	float a = color.a * saturate(coverage);
+	return float4(color.rgb * a, a);
+}
+
+float4 over(float4 top, float4 bottom)
+{
+	return top + bottom * (1.0 - top.a);
+}
+
+float4 PSComposite(VertData v_in) : TARGET
+{
+	float2 p = v_in.uv * frame_size;
+	float4 source = image.Sample(pointClamp, v_in.uv);
+	float d_out = use_out > 0.5 ? distance_out(p) : 1e6;
+	float d_in = use_in > 0.5 ? distance_in(p) : 1e6;
+	float4 result = float4(0.0, 0.0, 0.0, 0.0);
+
+	if (shadow_color.a > 0.0) {
+		float d = distance_out(p - shadow_offset);
+		float coverage = 1.0 - smoothstep(shadow_spread - 0.5, shadow_spread + shadow_soft + 0.5, d);
+		// The source hides its own shadow, also where it is see-through.
+		result = paint(shadow_color, coverage * (1.0 - source.a));
+	}
+	if (glow_radius > 0.0) {
+		float coverage = saturate((1.0 - smoothstep(0.0, glow_radius, d_out)) * glow_intensity);
+		result = over(paint(glow_color, coverage * (1.0 - source.a)), result);
+	}
+	if (stroke_outer > 0.0) {
+		float coverage = 1.0 - smoothstep(stroke_outer - 0.5, stroke_outer + 0.5, d_out);
+		result = over(paint(stroke_color, coverage), result);
+	}
+
+	result = over(source, result);
+
+	if (inner_glow_radius > 0.0) {
+		float coverage = saturate((1.0 - smoothstep(0.0, inner_glow_radius, d_in)) * inner_glow_intensity) * source.a;
+		result = over(paint(inner_glow_color, coverage), result);
+	}
+	if (stroke_inner > 0.0) {
+		float coverage = (1.0 - smoothstep(stroke_inner - 0.5, stroke_inner + 0.5, d_in)) * source.a;
+		result = over(paint(stroke_color, coverage), result);
+	}
+	return result;
+}
+
+technique Mask
+{
+	pass
+	{
+		vertex_shader = VSDefault(v_in);
+		pixel_shader = PSMask(v_in);
+	}
+}
+
+technique Seed
+{
+	pass
+	{
+		vertex_shader = VSDefault(v_in);
+		pixel_shader = PSSeed(v_in);
+	}
+}
+
+technique Jump
+{
+	pass
+	{
+		vertex_shader = VSDefault(v_in);
+		pixel_shader = PSJump(v_in);
+	}
+}
+
+technique Composite
+{
+	pass
+	{
+		vertex_shader = VSDefault(v_in);
+		pixel_shader = PSComposite(v_in);
+	}
+}

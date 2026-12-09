@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 YearNorth
+// The Style filter's blur (src/obs/style-filter.cpp): a Gaussian blur in two passes, across and down, on a
+// premultiplied texture. The edges are clamped: an opaque source stays opaque to its border.
+// Linear sampling between the taps keeps the count low.
+
+uniform float4x4 ViewProj;
+uniform texture2d image;
+uniform float2 texel;  // One pixel along the pass's direction, in texture coordinates.
+uniform float taps;    // Taps on each side of the centre, at most 32.
+uniform float spacing; // Pixels between two taps.
+uniform float sigma;   // Of the Gaussian, in pixels.
+
+sampler_state linearClamp {
+	Filter = Linear;
+	AddressU = Clamp;
+	AddressV = Clamp;
+};
+
+struct VertData {
+	float4 pos : POSITION;
+	float2 uv : TEXCOORD0;
+};
+
+VertData VSDefault(VertData v_in)
+{
+	VertData v_out;
+	v_out.pos = mul(float4(v_in.pos.xyz, 1.0), ViewProj);
+	v_out.uv = v_in.uv;
+	return v_out;
+}
+
+float4 PSBlur(VertData v_in) : TARGET
+{
+	float4 sum = image.Sample(linearClamp, v_in.uv);
+	float total = 1.0;
+	float k = -0.5 / (sigma * sigma);
+	for (int i = 1; i <= 32; i++) {
+		float fi = float(i);
+		if (fi <= taps) {
+			float x = fi * spacing;
+			float w = exp(x * x * k);
+			float2 offset = texel * x;
+			sum += (image.Sample(linearClamp, v_in.uv + offset) + image.Sample(linearClamp, v_in.uv - offset)) * w;
+			total += 2.0 * w;
+		}
+	}
+	return sum / total;
+}
+
+technique Draw
+{
+	pass
+	{
+		vertex_shader = VSDefault(v_in);
+		pixel_shader = PSBlur(v_in);
+	}
+}

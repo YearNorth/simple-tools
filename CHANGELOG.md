@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 — 10 dicembre 2026 · Pulsanti leggibili / Readable buttons
+
+- I nomi dei pulsanti del pannello (Allinea, Disponi, Copia e incolla, Guide) erano grigi come se fossero spenti; ora sono chiari come le loro icone.
+
+---
+
+- The panel's button names (Align, Arrange, Copy and paste, Guides) were grey as if they were off; now they are as bright as their icons.
+
 ## 0.1.1 — 9 dicembre 2026 · Stile e ritaglio / Style and crop
 
 - **Stile segue il ritaglio dell'elemento.** Con un elemento ritagliato, angoli arrotondati, bordo, ombra e bagliore vanno attorno alla parte che resta, anche sui lati tagliati; prima il ritaglio li tagliava via. Il contenuto non si sposta. Ogni elemento segue il suo ritaglio, anche con ritagli diversi della stessa sorgente o di una scena annidata; dove la sorgente è mostrata da sola (Program, Multiview, proiettori) resta intera. Serve che Stile sia l'ultimo filtro attivo. Anche in volo con FlyingLayers 1.0.1.

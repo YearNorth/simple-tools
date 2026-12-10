@@ -4,7 +4,7 @@
 # macOS arm64 links to the OBS.app installed on this Mac; Windows x64/ARM64 is cross-compiled with
 # clang-cl (cmake/*-clang-cl.cmake).
 cmake_minimum_required(VERSION 3.24)
-project(simple-tools VERSION 0.1.1 LANGUAGES CXX)
+project(simple-tools VERSION 0.1.2 LANGUAGES CXX)
 # The OBS release this plugin is built and verified against (same as the rest of the suite).
 set(SIMPLETOOLS_TESTED_OBS "33.0.1")
 

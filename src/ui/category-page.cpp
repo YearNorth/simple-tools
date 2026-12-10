@@ -92,6 +92,8 @@ QPushButton *chipButton(const char *icon, const QString &label, const QString &d
 	auto *picture = new QLabel;
 	picture->setPixmap(look::lineIcon(icon).pixmap(16, 16));
 	auto *name = new QLabel(label);
+	// Its own colours: a label inside a button otherwise came out in the disabled grey.
+	name->setStyleSheet(QStringLiteral("QLabel { color: #e9eaf0; } QLabel:disabled { color: #6e7180; }"));
 	row->addWidget(picture);
 	row->addWidget(name, 1);
 	for (QLabel *l : button->findChildren<QLabel *>())

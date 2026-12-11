@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1 — 11 dicembre 2026 · Pannello più ordinato / A tidier panel
+
+- I pulsanti delle categorie (Allinea, Disponi, Copia e incolla, Guide) sono quadrati con l'icona, come gli altri del pannello, con il nome accanto; anche il nome apre la pagina.
+- La riga che dice in quale scena sei e quanti elementi sono selezionati sta in un riquadro in fondo al pannello, sempre nello stesso posto qualunque pagina sia aperta.
+
+Tutto il resto è come nella 0.2.0.
+
+---
+
+- The category buttons (Align, Arrange, Copy and paste, Guides) are square with their icon, like the panel's other buttons, with the name beside them; the name opens the page too.
+- The line that says which scene you are in and how many elements are selected is in a box at the bottom of the panel, always in the same place whatever page is open.
+
+Everything else is as in 0.2.0.
+
 ## 0.2.0 — 11 dicembre 2026 · Proporzioni e Disponi più preciso / Proportions and a more precise Arrange
 
 - **Ritaglia a proporzione.** Nella pagina Disponi, la riga **Proporzioni** ritaglia gli elementi selezionati a 16:9, 4:3, 1:1, 4:5 o 9:16, e la freccia circolare toglie il ritaglio. Il ritaglio è il più grande possibile con quelle proporzioni, centrato su ciò che l'elemento mostra ora; il contenuto non si deforma, mantiene la scala e resta centrato dov'era. Con Stile come ultimo filtro, angoli, bordo e ombra seguono il nuovo ritaglio. Un solo passo di annulla.

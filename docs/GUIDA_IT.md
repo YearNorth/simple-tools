@@ -67,9 +67,9 @@ Nelle transizioni di OBS l'elemento resta com'è nella scena. Con FlyingLayers s
 
 ## 5. Il pannello
 
-Il pannello lavora sugli elementi selezionati nella scena in modifica: la scena in Preview se lo Studio Mode è attivo, altrimenti quella in Program. In fondo dice quanti elementi sono selezionati e in quale scena.
+Il pannello lavora sugli elementi selezionati nella scena in modifica: la scena in Preview se lo Studio Mode è attivo, altrimenti quella in Program. Un riquadro in fondo al pannello, sempre nello stesso posto, dice quanti elementi sono selezionati e in quale scena.
 
-Il pannello è piccolo: quattro pulsanti uno sotto l'altro, **Allinea**, **Disponi**, **Copia e incolla** e **Guide**, e a destra il pulsante **i**. Ogni pulsante apre la **pagina** della sua categoria, che prende il posto dei pulsanti dentro il pannello. La pagina resta aperta mentre lavori in OBS, così puoi provare più disposizioni di fila; la **×** in alto a destra (o Esc) riporta ai quattro pulsanti. Sotto la pagina il pannello dice sempre quanti elementi sono selezionati. Se il pannello è più basso della pagina, la pagina scorre in verticale dentro il pannello: la finestra di OBS non cambia misura. La rotellina sopra un campo numerico fa scorrere il pannello; per cambiare il numero con la rotellina, prima fai clic nel campo. Tieni il puntatore su un'icona per leggerne il nome e cosa fa.
+Il pannello è piccolo: quattro pulsanti quadrati uno sotto l'altro, con il nome accanto, **Allinea**, **Disponi**, **Copia e incolla** e **Guide**, e a destra il pulsante **i**. Ogni pulsante apre la **pagina** della sua categoria, che prende il posto dei pulsanti dentro il pannello. La pagina resta aperta mentre lavori in OBS, così puoi provare più disposizioni di fila; la **×** in alto a destra (o Esc) riporta ai quattro pulsanti. Sotto la pagina il pannello dice sempre quanti elementi sono selezionati. Se il pannello è più basso della pagina, la pagina scorre in verticale dentro il pannello: la finestra di OBS non cambia misura. La rotellina sopra un campo numerico fa scorrere il pannello; per cambiare il numero con la rotellina, prima fai clic nel campo. Tieni il puntatore su un'icona per leggerne il nome e cosa fa.
 
 ### 5.1 Allinea
 
@@ -161,7 +161,7 @@ Prima togli i filtri Stile dalle sorgenti, così la posizione degli elementi tor
 
 Se disinstalli lasciando i filtri, gli elementi restano spostati dello spazio che il filtro aggiungeva: OBS mostra la sorgente senza filtro e il contenuto si sposta di qualche pixel verso l'alto a sinistra.
 
-## 9. Limiti della versione 0.2.0
+## 9. Limiti della versione 0.2.1
 
 - Le guide trascinate e le aree di sicurezza sono le stesse in tutte le scene.
 - Disponi parte dalla misura attuale degli elementi e non ricorda la disposizione: se aggiungi un elemento, premi di nuovo la disposizione.

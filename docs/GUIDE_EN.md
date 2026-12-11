@@ -67,9 +67,9 @@ In OBS's transitions the element stays as it is in the scene. With FlyingLayers 
 
 ## 5. The panel
 
-The panel works on the selected elements of the scene being edited: the Preview scene when Studio Mode is on, otherwise the Program scene. At the bottom it says how many elements are selected and in which scene.
+The panel works on the selected elements of the scene being edited: the Preview scene when Studio Mode is on, otherwise the Program scene. A box at the bottom of the panel, always in the same place, says how many elements are selected and in which scene.
 
-The panel is small: four buttons one under the other, **Align**, **Arrange**, **Copy and paste** and **Guides**, and the **i** button on the right. Each button opens its category's **page**, which takes the buttons' place inside the panel. The page stays open while you work in OBS, so you can try several layouts in a row; the **×** at its top right (or Esc) goes back to the four buttons. Under the page the panel always says how many elements are selected. When the panel is shorter than the page, the page scrolls vertically inside the panel: OBS's window does not change size. The wheel over a number field scrolls the panel; to change the number with the wheel, click in the field first. Hold the pointer over an icon to read its name and what it does.
+The panel is small: four square buttons one under the other, with their names beside them, **Align**, **Arrange**, **Copy and paste** and **Guides**, and the **i** button on the right. Each button opens its category's **page**, which takes the buttons' place inside the panel. The page stays open while you work in OBS, so you can try several layouts in a row; the **×** at its top right (or Esc) goes back to the four buttons. Under the page the panel always says how many elements are selected. When the panel is shorter than the page, the page scrolls vertically inside the panel: OBS's window does not change size. The wheel over a number field scrolls the panel; to change the number with the wheel, click in the field first. Hold the pointer over an icon to read its name and what it does.
 
 ### 5.1 Align
 
@@ -161,7 +161,7 @@ First remove the Style filters from your sources, so element positions go back t
 
 If you uninstall and leave the filters, elements stay offset by the room the filter added: OBS shows the source without the filter and the content moves a few pixels up and to the left.
 
-## 9. Limits of version 0.2.0
+## 9. Limits of version 0.2.1
 
 - Dragged guides and safe areas are the same in every scene.
 - Arrange starts from the elements' current size and does not remember the layout: after adding an element, press the layout again.

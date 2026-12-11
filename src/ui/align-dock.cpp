@@ -113,6 +113,12 @@ AlignDock::AlignDock(QWidget *parent) : QWidget(parent)
 	scroll_->setWidgetResizable(true);
 	scroll_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	outer->addWidget(scroll_);
+	// The scene and how many elements are selected, in its own box anchored at the bottom: always
+	// in the same place, whatever page is open and however far it is scrolled.
+	status_ = new QLabel;
+	status_->setObjectName("selection");
+	status_->setWordWrap(true);
+	outer->addWidget(status_);
 	auto *content = new QWidget;
 	auto *layout = new QVBoxLayout(content);
 	layout->setContentsMargins(8, 6, 8, 8);
@@ -286,14 +292,15 @@ AlignDock::AlignDock(QWidget *parent) : QWidget(parent)
 	stack_->addWidget(home);
 	auto category = [&](const char *icon, const char *key, CategoryPage *page) {
 		const QString name = text(key);
-		QPushButton *b = chipButton(icon, name, text("Dock.OpenTip").arg(name));
+		QPushButton *b = nullptr;
+		QWidget *row = categoryRow(icon, name, text("Dock.OpenTip").arg(name), &b);
 		stack_->addWidget(page);
 		connect(b, &QPushButton::clicked, this, [this, page] {
 			stack_->setCurrentWidget(page);
 			page->setFocus();
 		});
 		page->onClose = [this] { stack_->setCurrentIndex(0); };
-		categories->addWidget(b);
+		categories->addWidget(row);
 	};
 	category(icons::alignLeft, "Dock.Align", alignPage);
 	category(icons::layoutGrid, "Dock.Arrange", arrangePage);
@@ -324,10 +331,6 @@ AlignDock::AlignDock(QWidget *parent) : QWidget(parent)
 	noteTimer_->setSingleShot(true);
 	noteTimer_->setInterval(5000);
 	connect(noteTimer_, &QTimer::timeout, note_, &QLabel::hide);
-	status_ = new QLabel;
-	status_->setObjectName("muted");
-	status_->setWordWrap(true);
-	layout->addWidget(status_);
 	layout->addStretch(1);
 	scroll_->setWidget(content);
 	// A fixed minimum: as wide as the widest page, as tall as a few rows, whatever page is open.

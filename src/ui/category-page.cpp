@@ -9,6 +9,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QKeyEvent>
+#include <QEvent>
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -80,27 +81,45 @@ void CategoryPage::keyPressEvent(QKeyEvent *event)
 	QFrame::keyPressEvent(event);
 }
 
-QPushButton *chipButton(const char *icon, const QString &label, const QString &description)
+namespace {
+// Clicking the name does what its button does.
+class ClickToButton : public QObject {
+public:
+	ClickToButton(QPushButton *button, QObject *parent) : QObject(parent), button_(button) {}
+
+protected:
+	bool eventFilter(QObject *, QEvent *event) override
+	{
+		if (event->type() == QEvent::MouseButtonRelease && button_->isEnabled()) {
+			button_->click();
+			return true;
+		}
+		return false;
+	}
+
+private:
+	QPushButton *button_;
+};
+} // namespace
+
+QWidget *categoryRow(const char *icon, const QString &label, const QString &description, QPushButton **button)
 {
-	auto *button = new QPushButton;
-	button->setObjectName("chip");
-	button->setToolTip(description);
-	button->setAccessibleName(label);
-	auto *row = new QHBoxLayout(button);
-	row->setContentsMargins(6, 0, 6, 0);
-	row->setSpacing(4);
-	auto *picture = new QLabel;
-	picture->setPixmap(look::lineIcon(icon).pixmap(16, 16));
+	auto *row = new QWidget;
+	auto *layout = new QHBoxLayout(row);
+	layout->setContentsMargins(0, 0, 0, 0);
+	layout->setSpacing(6);
+	QPushButton *b = look::iconButton(icon, description, label.left(1));
 	auto *name = new QLabel(label);
-	// Its own colours: a label inside a button otherwise came out in the disabled grey.
-	name->setStyleSheet(QStringLiteral("QLabel { color: #e9eaf0; } QLabel:disabled { color: #6e7180; }"));
-	row->addWidget(picture);
-	row->addWidget(name, 1);
-	for (QLabel *l : button->findChildren<QLabel *>())
-		l->setAttribute(Qt::WA_TransparentForMouseEvents);
-	button->setMinimumWidth(row->sizeHint().width());
-	button->setFixedHeight(26);
-	return button;
+	name->setToolTip(description);
+	// As bright as the icons, not grey as if off.
+	name->setStyleSheet(QStringLiteral("QLabel { color: #e9eaf0; }"));
+	name->setCursor(Qt::PointingHandCursor);
+	name->installEventFilter(new ClickToButton(b, name));
+	layout->addWidget(b);
+	layout->addWidget(name, 1);
+	if (button)
+		*button = b;
+	return row;
 }
 
 } // namespace simpletools

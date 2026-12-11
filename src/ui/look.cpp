@@ -54,6 +54,7 @@ QMenu::item:selected { background: #4c7fe0; color: white; }
 QMenu::item:disabled { color: #6e7180; }
 QMenu::separator { height: 1px; background: #3f424e; margin: 4px 6px; }
 QToolTip { background: #1a1b21; color: #e9eaf0; border: 1px solid #3f424e; }
+QLabel#selection { background: #1a1b21; color: #a0a3b4; font-size: 11px; border: 1px solid #3f424e; border-radius: 4px; padding: 5px 8px; margin: 0 8px 8px 8px; }
 QListWidget { background: #1c1d23; color: #e9eaf0; border: 1px solid #3f424e; border-radius: 4px; outline: 0; }
 QListWidget::item { padding: 3px 6px; border-left: 3px solid transparent; }
 QListWidget::item:selected { background: #383b45; color: #e9eaf0; }
@@ -83,7 +84,6 @@ QWidget:disabled QLabel { color: #6e7180; }
 QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }
 #notice, #muted { color: #a0a3b4; font-size: 11px; }
 #fieldLabel { color: #a0a3b4; }
-QPushButton#chip { padding: 0; }
 QPushButton[choice="true"] { text-align: left; padding: 3px 8px; }
 )");
 }

@@ -40,7 +40,8 @@ private:
 	int rows_ = 0;
 };
 
-// The panel's category button, as wide as its text: an icon and a text.
-QPushButton *chipButton(const char *icon, const QString &label, const QString &description);
+// The panel's category: a square icon button with its name beside it, which opens it too. The
+// button goes to `button`.
+QWidget *categoryRow(const char *icon, const QString &label, const QString &description, QPushButton **button);
 
 } // namespace simpletools

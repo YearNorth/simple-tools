@@ -161,7 +161,7 @@ First remove the Style filters from your sources, so element positions go back t
 
 If you uninstall and leave the filters, elements stay offset by the room the filter added: OBS shows the source without the filter and the content moves a few pixels up and to the left.
 
-## 9. Limits of version 0.2.1
+## 9. Limits of version 0.2.2
 
 - Dragged guides and safe areas are the same in every scene.
 - Arrange starts from the elements' current size and does not remember the layout: after adding an element, press the layout again.

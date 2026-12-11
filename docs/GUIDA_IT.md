@@ -161,7 +161,7 @@ Prima togli i filtri Stile dalle sorgenti, così la posizione degli elementi tor
 
 Se disinstalli lasciando i filtri, gli elementi restano spostati dello spazio che il filtro aggiungeva: OBS mostra la sorgente senza filtro e il contenuto si sposta di qualche pixel verso l'alto a sinistra.
 
-## 9. Limiti della versione 0.2.1
+## 9. Limiti della versione 0.2.2
 
 - Le guide trascinate e le aree di sicurezza sono le stesse in tutte le scene.
 - Disponi parte dalla misura attuale degli elementi e non ricorda la disposizione: se aggiungi un elemento, premi di nuovo la disposizione.

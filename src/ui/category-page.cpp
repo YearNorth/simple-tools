@@ -52,7 +52,14 @@ QLabel *CategoryPage::addRow(const QString &label, QWidget *field)
 	auto *name = new QLabel(label);
 	name->setObjectName("fieldLabel");
 	grid_->addWidget(name, rows_, 0, Qt::AlignLeft | Qt::AlignVCenter);
-	grid_->addWidget(field, rows_, 1, 1, spanTo(1));
+	// A field that cannot widen (a lone icon button) goes on the left: placed without alignment it
+	// would cap its column, and the grid would hand the spare width to the labels instead.
+	const bool fixedWidth = field->minimumWidth() == field->maximumWidth() ||
+				!(field->sizePolicy().horizontalPolicy() & QSizePolicy::GrowFlag);
+	if (fixedWidth)
+		grid_->addWidget(field, rows_, 1, 1, spanTo(1), Qt::AlignLeft | Qt::AlignVCenter);
+	else
+		grid_->addWidget(field, rows_, 1, 1, spanTo(1));
 	rows_++;
 	name->setBuddy(field);
 	return name;

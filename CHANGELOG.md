@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.2 — 11 dicembre 2026 · Pagina Guide in ordine / Guides page in order
+
+- Nella pagina Guide le scritte (Mostra, Righello, Linee, Griglia, Aggancia) erano lontane dai loro pulsanti; ora stanno accanto, come nelle altre pagine.
+
+Tutto il resto è come nella 0.2.1.
+
+---
+
+- On the Guides page the names (Show, Ruler, Lines, Grid, Snap) were far from their buttons; now they sit beside them, as on the other pages.
+
+Everything else is as in 0.2.1.
+
 ## 0.2.1 — 11 dicembre 2026 · Pannello più ordinato / A tidier panel
 
 - I pulsanti delle categorie (Allinea, Disponi, Copia e incolla, Guide) sono quadrati con l'icona, come gli altri del pannello, con il nome accanto; anche il nome apre la pagina.

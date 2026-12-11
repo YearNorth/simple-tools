@@ -29,7 +29,7 @@ obs_source_t *firstStyle(obs_source_t *source)
 	return found;
 }
 
-// A filter name the source does not use yet: "Style (SimpleTools)", then "… 2", "… 3".
+// A filter name the source does not use yet: "SimpleTools", then "… 2", "… 3".
 std::string freeName(obs_source_t *source)
 {
 	const std::string base = obs_module_text("Style.Name");

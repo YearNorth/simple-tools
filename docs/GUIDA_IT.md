@@ -24,7 +24,7 @@ Riavvia OBS: in **Pannelli → SimpleTools** trovi il pannello. Il pulsante **i*
 
 ## 3. Una webcam con angoli arrotondati in un minuto
 
-1. Clic destro sulla webcam → **Filtri**. In **Filtri effetti** premi **+** e scegli **Stile (SimpleTools)**.
+1. Clic destro sulla webcam → **Filtri**. In **Filtri effetti** premi **+** e scegli **SimpleTools**: è il filtro Stile.
 2. In **Angoli arrotondati** imposta il **Raggio**, per esempio 24.
 3. Attiva **Bordo** e scegli colore e spessore. Attiva **Ombra** se vuoi staccare la webcam dallo sfondo.
 4. Chiudi la finestra dei filtri. Il contenuto della webcam resta dov'era: la sorgente si è allargata attorno a lui per fare posto a bordo e ombra (sezione 4.4).
@@ -69,7 +69,7 @@ Nelle transizioni di OBS l'elemento resta com'è nella scena. Con FlyingLayers s
 
 Il pannello lavora sugli elementi selezionati nella scena in modifica: la scena in Preview se lo Studio Mode è attivo, altrimenti quella in Program. In fondo dice quanti elementi sono selezionati e in quale scena.
 
-Il pannello è piccolo: quattro pulsanti, **Allinea**, **Disponi**, **Copia e incolla** e **Guide**, e a destra il pulsante **i**. Ogni pulsante apre la **pagina** della sua categoria, che prende il posto dei pulsanti dentro il pannello. La pagina resta aperta mentre lavori in OBS, così puoi provare più disposizioni di fila; la **×** in alto a destra (o Esc) riporta ai quattro pulsanti. Sotto la pagina il pannello dice sempre quanti elementi sono selezionati. Se il pannello è più basso della pagina, la pagina scorre in verticale dentro il pannello: la finestra di OBS non cambia misura. La rotellina sopra un campo numerico fa scorrere il pannello; per cambiare il numero con la rotellina, prima fai clic nel campo. Tieni il puntatore su un'icona per leggerne il nome e cosa fa.
+Il pannello è piccolo: quattro pulsanti uno sotto l'altro, **Allinea**, **Disponi**, **Copia e incolla** e **Guide**, e a destra il pulsante **i**. Ogni pulsante apre la **pagina** della sua categoria, che prende il posto dei pulsanti dentro il pannello. La pagina resta aperta mentre lavori in OBS, così puoi provare più disposizioni di fila; la **×** in alto a destra (o Esc) riporta ai quattro pulsanti. Sotto la pagina il pannello dice sempre quanti elementi sono selezionati. Se il pannello è più basso della pagina, la pagina scorre in verticale dentro il pannello: la finestra di OBS non cambia misura. La rotellina sopra un campo numerico fa scorrere il pannello; per cambiare il numero con la rotellina, prima fai clic nel campo. Tieni il puntatore su un'icona per leggerne il nome e cosa fa.
 
 ### 5.1 Allinea
 
@@ -89,12 +89,13 @@ La pagina **Disponi** ha:
 
 - **Distribuisci**, in orizzontale o in verticale: lo stesso spazio tra gli elementi, con il primo e l'ultimo fermi; con Canvas o Margini gli elementi vanno da un bordo all'altro. Servono almeno due elementi.
 - **Dimensione**: dà a tutti gli elementi selezionati la larghezza, o l'altezza, del più grande. Gli elementi non si deformano e restano centrati dove sono.
-- **Disposizione**: gli elementi si ingrandiscono o si riducono senza deformarsi fino a riempire la loro casella, e si centrano in essa. Le caselle stanno dentro il riferimento di Allinea a.
-  - **Griglia**: righe e colonne il più possibile quadrate; un'ultima riga con meno elementi si centra. Gli elementi vanno nelle caselle nell'ordine in cui si leggono.
+- **Proporzioni**: ritaglia gli elementi selezionati a 16:9, 4:3, 1:1, 4:5 o 9:16. Il ritaglio è il più grande possibile con quelle proporzioni, centrato su ciò che l'elemento mostra ora: una webcam inquadrata di lato resta inquadrata così. Il contenuto non si deforma, mantiene la sua scala e resta centrato dov'era; ombra e bagliore aggiunti da Stile non contano. Il pulsante con la freccia circolare toglie il ritaglio. Con Stile come ultimo filtro, angoli, bordo e ombra seguono il nuovo ritaglio (sezione 4.5): per esempio una webcam 1:1 con angoli arrotondati. Un solo passo di annulla per tutti gli elementi.
+- **Disposizione**: gli elementi si ingrandiscono o si riducono senza deformarsi, il più possibile dentro il riferimento di Allinea a; poi si avvicinano fino a stare esattamente a **Spazio** l'uno dall'altro, e il gruppo si centra.
+  - **Griglia**: le righe e le colonne che rendono gli elementi più grandi. Su un canvas verticale due webcam vanno una sopra l'altra a tutta larghezza; tre quadrati su un canvas 16:9 vanno in una riga. Un'ultima riga con meno elementi si centra. Gli elementi prendono il posto nell'ordine in cui si leggono.
   - **In riga** e **In colonna**: uno accanto all'altro, o uno sopra l'altro.
-  - **Principale e colonna**: l'elemento più grande a sinistra, largo due terzi; gli altri in colonna a destra. Per esempio le slide e il relatore.
+  - **Principale e colonna**: l'elemento più grande a sinistra, in circa due terzi della larghezza; gli altri in colonna a destra, accanto a lui. Per esempio le slide e il relatore.
   - **Colonna e principale**: lo stesso, specchiato: la colonna a sinistra e l'elemento più grande a destra.
-- **Spazio**: lo spazio tra le caselle delle disposizioni, 20 pixel all'inizio.
+- **Spazio**: lo spazio tra un elemento e l'altro nelle disposizioni, 20 pixel all'inizio.
 
 ### 5.3 Copia e incolla
 
@@ -160,10 +161,10 @@ Prima togli i filtri Stile dalle sorgenti, così la posizione degli elementi tor
 
 Se disinstalli lasciando i filtri, gli elementi restano spostati dello spazio che il filtro aggiungeva: OBS mostra la sorgente senza filtro e il contenuto si sposta di qualche pixel verso l'alto a sinistra.
 
-## 9. Limiti della versione 0.1.2
+## 9. Limiti della versione 0.2.0
 
 - Le guide trascinate e le aree di sicurezza sono le stesse in tutte le scene.
-- Disponi mette gli elementi nelle caselle per la loro misura attuale e non ricorda la disposizione: se aggiungi un elemento, premi di nuovo la disposizione.
+- Disponi parte dalla misura attuale degli elementi e non ricorda la disposizione: se aggiungi un elemento, premi di nuovo la disposizione.
 - Stile segue il ritaglio solo se è l'ultimo filtro attivo della sorgente (sezione 4.5).
 - Lo spazio di Stile si misura in pixel della sorgente: su una sorgente ridotta molto nella scena, il bordo appare più sottile.
 - Provato in OBS 33.0.1 su macOS (Apple Silicon) e su Windows 11 ARM con OBS x64 in emulazione; non ancora su un PC Windows x64 né con HDR (vedi [COMPATIBILITY.md](COMPATIBILITY.md)).

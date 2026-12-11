@@ -8,7 +8,7 @@ Simple tools for clean layouts in OBS Studio: one filter, **Style**, for rounded
 - **The content stays where it is.** Stroke, shadow and glow need room outside the source: the filter grows the source by that room and moves its scene items back by the same amount, so the content does not move. Turning the filter off or removing it puts everything back.
 - **SimpleTools panel**: four buttons, **Align**, **Arrange**, **Copy and paste** and **Guides**. Each opens its category's page inside the panel, which stays open while you work until you go back with its ×.
 - **Align**: to the canvas, the selection or the canvas less a margin; left, centre, right, top, middle, bottom.
-- **Arrange**: distribute horizontally or vertically, same width and same height, and the layouts grid, in a row, in a column, main and column, column and main. Elements scale up or down without distortion.
+- **Arrange**: distribute horizontally or vertically, same width and same height, crop to proportions (16:9, 4:3, 1:1, 4:5, 9:16), and the layouts grid, in a row, in a column, main and column, column and main. Elements scale up or down without distortion.
 - **Copy and paste**: an element's style, or its transform (position, size, rotation, crop), onto other elements.
 - **Guides** in OBS's preview, never in the output: rulers beside the preview (they never cover any of it), guides dragged from the rulers, thirds, centre, safe areas and a grid; **Snap** puts the element you are dragging on the nearest line or on another element's edge or centre.
 - Each panel command is one step of OBS's undo.
@@ -40,7 +40,7 @@ Restart OBS.
 
 ## Usage
 
-1. **Style**: right click a source or a scene → **Filters** → **+** → **Style (SimpleTools)**. Turn on the groups you need: Rounded corners, Stroke, Shadow, Outer glow, Inner glow, Blur.
+1. **Style**: right click a source or a scene → **Filters** → **+** → **SimpleTools** (the Style filter's name in the list of filters). Turn on the groups you need: Rounded corners, Stroke, Shadow, Outer glow, Inner glow, Blur.
 2. **Panel**: **Docks → SimpleTools**. Select one or more elements in the scene, open **Align**, choose what to align to and press a button.
 
 The full guide is in [English](docs/GUIDE_EN.md) and [Italian](docs/GUIDA_IT.md).
@@ -50,7 +50,7 @@ The panel is small: one button per category opens its commands in a page in the 
 | Panel | What it does |
 | --- | --- |
 | Align | Align to Canvas, Selection (one element alone goes to the canvas) or Margins (the canvas less a margin in pixels); left, centre horizontally, right, top, centre vertically, bottom |
-| Arrange | Distribute horizontally or vertically with equal spacing; Same width, Same height (as the largest); Grid, In a row, In a column, Main and column, Column and main, inside the Align to reference, with the **Spacing** between cells |
+| Arrange | Distribute horizontally or vertically with equal spacing; Same width, Same height (as the largest); Proportions: crop to 16:9, 4:3, 1:1, 4:5 or 9:16, or remove the crop; Grid, In a row, In a column, Main and column, Column and main, inside the Align to reference, with the **Spacing** between elements |
 | Copy and paste | Style: Copy, Paste. Transform: Copy, Paste, as in OBS's menu |
 | Guides | Show (the eye); Rulers (with the button that removes all guides), Thirds, Centre, Safe areas (93 % and 90 %), Grid (columns × rows), Snap while dragging |
 | i | About |

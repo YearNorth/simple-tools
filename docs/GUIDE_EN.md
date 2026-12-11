@@ -24,7 +24,7 @@ Restart OBS: the panel is in **Docks → SimpleTools**. The **i** button shows t
 
 ## 3. A webcam with rounded corners in one minute
 
-1. Right-click the webcam → **Filters**. Under **Effect Filters** press **+** and choose **Style (SimpleTools)**.
+1. Right-click the webcam → **Filters**. Under **Effect Filters** press **+** and choose **SimpleTools**: it is the Style filter.
 2. Under **Rounded corners** set the **Radius**, for example 24.
 3. Turn on **Stroke** and pick a colour and width. Turn on **Shadow** to lift the webcam off the background.
 4. Close the filters window. The webcam picture stays where it was: the source grew around it to make room for the stroke and shadow (section 4.4).
@@ -69,7 +69,7 @@ In OBS's transitions the element stays as it is in the scene. With FlyingLayers 
 
 The panel works on the selected elements of the scene being edited: the Preview scene when Studio Mode is on, otherwise the Program scene. At the bottom it says how many elements are selected and in which scene.
 
-The panel is small: four buttons, **Align**, **Arrange**, **Copy and paste** and **Guides**, and the **i** button on the right. Each button opens its category's **page**, which takes the buttons' place inside the panel. The page stays open while you work in OBS, so you can try several layouts in a row; the **×** at its top right (or Esc) goes back to the four buttons. Under the page the panel always says how many elements are selected. When the panel is shorter than the page, the page scrolls vertically inside the panel: OBS's window does not change size. The wheel over a number field scrolls the panel; to change the number with the wheel, click in the field first. Hold the pointer over an icon to read its name and what it does.
+The panel is small: four buttons one under the other, **Align**, **Arrange**, **Copy and paste** and **Guides**, and the **i** button on the right. Each button opens its category's **page**, which takes the buttons' place inside the panel. The page stays open while you work in OBS, so you can try several layouts in a row; the **×** at its top right (or Esc) goes back to the four buttons. Under the page the panel always says how many elements are selected. When the panel is shorter than the page, the page scrolls vertically inside the panel: OBS's window does not change size. The wheel over a number field scrolls the panel; to change the number with the wheel, click in the field first. Hold the pointer over an icon to read its name and what it does.
 
 ### 5.1 Align
 
@@ -89,12 +89,13 @@ The **Arrange** page has:
 
 - **Distribute**, horizontally or vertically: the same space between the elements, with the first and the last still; with Canvas or Margins the elements go from one edge to the other. It needs at least two elements.
 - **Size**: gives all selected elements the width, or the height, of the largest. Elements are not distorted and stay centred where they are.
-- **Layout**: the elements are scaled up or down without distortion to fill their cell, and centred in it. The cells lie inside the Align to reference.
-  - **Grid**: rows and columns as square as possible; a last row with fewer elements is centred. Elements go into the cells in reading order.
+- **Proportions**: crops the selected elements to 16:9, 4:3, 1:1, 4:5 or 9:16. The crop is the largest with those proportions, centred on what the element shows now: a webcam framed to one side stays framed that way. The content is not distorted, keeps its scale and stays centred where it was; the room Style adds for shadow and glow does not count. The button with the circular arrow removes the crop. With Style as the last filter, corners, stroke and shadow follow the new crop (section 4.5): for example a 1:1 webcam with rounded corners. One undo step for all the elements.
+- **Layout**: the elements are scaled up or down without distortion, as large as they can be inside the Align to reference; then they move together until they are exactly the **Spacing** apart, and the group is centred.
+  - **Grid**: the rows and columns that make the elements largest. On a vertical canvas two webcams go one above the other at full width; three squares on a 16:9 canvas go in one row. A last row with fewer elements is centred. Elements take their places in reading order.
   - **In a row** and **In a column**: side by side, or one above the other.
-  - **Main and column**: the largest element on the left, two thirds wide; the others in a column on the right. For example slides and the speaker.
+  - **Main and column**: the largest element on the left, in about two thirds of the width; the others in a column on the right, next to it. For example slides and the speaker.
   - **Column and main**: the same, mirrored: the column on the left and the largest element on the right.
-- **Spacing**: the space between the layouts' cells, 20 pixels at first.
+- **Spacing**: the space between one element and the next in the layouts, 20 pixels at first.
 
 ### 5.3 Copy and paste
 
@@ -160,10 +161,10 @@ First remove the Style filters from your sources, so element positions go back t
 
 If you uninstall and leave the filters, elements stay offset by the room the filter added: OBS shows the source without the filter and the content moves a few pixels up and to the left.
 
-## 9. Limits of version 0.1.2
+## 9. Limits of version 0.2.0
 
 - Dragged guides and safe areas are the same in every scene.
-- Arrange places the elements in cells by their current size and does not remember the layout: after adding an element, press the layout again.
+- Arrange starts from the elements' current size and does not remember the layout: after adding an element, press the layout again.
 - Style follows the crop only when it is the source's last active filter (section 4.5).
 - Style room is measured in source pixels: on a source scaled down a lot in the scene, the stroke looks thinner.
 - Tried in OBS 33.0.1 on macOS (Apple Silicon) and on Windows 11 ARM with OBS x64 under emulation; not yet on a Windows x64 PC nor with HDR (see [COMPATIBILITY.md](COMPATIBILITY.md)).

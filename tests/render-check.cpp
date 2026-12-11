@@ -313,6 +313,36 @@ int main(int argc, char **argv)
 		obs_sceneitem_set_scale(item, &unit);
 		vec2_set(&pos, 493.0f, 293.0f);
 		obs_sceneitem_set_pos(item, &pos);
+		obs_sceneitem_force_update_transform(item);
+
+		// Crop to 1:1: the 200 x 100 content keeps its middle 100 x 100, centred where it was; the
+		// crop cuts the content, not the room (Style is the last filter).
+		elements = sceneitems::selected(sceneSource);
+		const int cropped = sceneitems::cropTo(sceneSource, elements, 1.0, QStringLiteral("test"));
+		sceneitems::releaseAll(elements);
+		obs_sceneitem_crop crop;
+		obs_sceneitem_get_crop(item, &crop);
+		check(cropped == 1 && crop.left == 50 && crop.right == 50 && crop.top == 0 && crop.bottom == 0,
+		      "crop to 1:1: the content's sides are cut");
+		elements = sceneitems::selected(sceneSource);
+		if (elements.size() == 1) {
+			const align::Rect c = elements[0].content;
+			check(std::fabs(c.left - 550) < 0.6 && std::fabs(c.top - 300) < 0.6 && std::fabs(c.right - 650) < 0.6 &&
+				      std::fabs(c.bottom - 400) < 0.6,
+			      "crop to 1:1: the content stays centred where it was, at its scale");
+			std::printf("     content %.2f %.2f %.2f %.2f\n", c.left, c.top, c.right, c.bottom);
+		}
+		sceneitems::releaseAll(elements);
+		elements = sceneitems::selected(sceneSource);
+		sceneitems::cropTo(sceneSource, elements, 0, QStringLiteral("test"));
+		sceneitems::releaseAll(elements);
+		obs_sceneitem_get_crop(item, &crop);
+		elements = sceneitems::selected(sceneSource);
+		check(crop.left == 0 && crop.right == 0 && elements.size() == 1 &&
+			      std::fabs(elements[0].content.left - 500) < 0.6 && std::fabs(elements[0].content.right - 700) < 0.6,
+		      "crop taken away: the whole content, back in place");
+		sceneitems::releaseAll(elements);
+		obs_sceneitem_set_pos(item, &pos);
 	}
 
 	const Pixels styled = draw(source);

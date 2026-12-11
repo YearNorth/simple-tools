@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 YearNorth
 // The SimpleTools panel, on the elements selected in the scene being edited (the Preview's in
-// Studio Mode): align, distribute, arrange in a layout, give the same size, copy and paste a style
+// Studio Mode): align, distribute, arrange in a layout, give the same size, crop to proportions,
+// copy and paste a style
 // or a transform, and show guides and a grid in the preview, with snap. Each command is one step
 // of OBS's undo. The panel's choices are kept in plugin_config/simple-tools/panel.json.
 #pragma once
@@ -45,6 +46,8 @@ private:
 	void distribute(align::Axis axis, const QString &action);
 	void arrange(arrange::Layout layout, const QString &action);
 	void matchSize(align::Axis axis, const QString &action);
+	// ratio: width / height; 0 takes the crop away.
+	void cropTo(double ratio, const QString &action);
 	void copyStyle();
 	void pasteStyle();
 	void copyTransform();
@@ -76,6 +79,7 @@ private:
 	QList<QPushButton *> distributeButtons_;
 	QList<QPushButton *> arrangeButtons_;
 	QList<QPushButton *> sizeButtons_;
+	QList<QPushButton *> cropButtons_;
 	QPushButton *copyButton_ = nullptr;
 	QPushButton *pasteButton_ = nullptr;
 	QPushButton *copyTransformButton_ = nullptr;

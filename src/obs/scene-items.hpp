@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 YearNorth
 // The scene items the plugin reads and moves: the selection of the scene being edited, the box of
-// each element on the canvas, the moves and resizes with OBS's undo, and the items that show a source.
+// each element on the canvas, the moves, resizes and crops with OBS's undo, and the items that show
+// a source.
 // On OBS's UI thread.
 #pragma once
 
@@ -70,6 +71,12 @@ Transform transformOf(obs_sceneitem_t *item);
 // Returns how many changed.
 int pasteTransform(obs_source_t *scene, const std::vector<Element> &elements, const Transform &transform,
 		   const QString &action);
+
+// Crops each element's content to the proportions `ratio` (width / height; 0 or less takes the
+// crop away), centred on what it shows now (src/model/aspect.hpp). The content keeps its scale and
+// its centre on the canvas. One step of OBS's undo; locked elements are left alone. Returns how
+// many changed.
+int cropTo(obs_source_t *scene, const std::vector<Element> &elements, double ratio, const QString &action);
 
 // Every scene item that shows `source` gets the change of room from `from` to `to` without its
 // content moving (src/model/geometry.hpp). `width` and `height` are the source's size with `from`.

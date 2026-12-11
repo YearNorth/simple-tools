@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 — 11 dicembre 2026 · Proporzioni e Disponi più preciso / Proportions and a more precise Arrange
+
+- **Ritaglia a proporzione.** Nella pagina Disponi, la riga **Proporzioni** ritaglia gli elementi selezionati a 16:9, 4:3, 1:1, 4:5 o 9:16, e la freccia circolare toglie il ritaglio. Il ritaglio è il più grande possibile con quelle proporzioni, centrato su ciò che l'elemento mostra ora; il contenuto non si deforma, mantiene la scala e resta centrato dov'era. Con Stile come ultimo filtro, angoli, bordo e ombra seguono il nuovo ritaglio. Un solo passo di annulla.
+- **Disponi rispetta lo Spazio.** Le disposizioni mettevano ogni elemento al centro di una casella: quando la casella aveva proporzioni diverse dall'elemento, tra un elemento e l'altro restava più spazio di quello scelto (per esempio circa 190 px invece di 20 tra due webcam in Principale e colonna). Ora gli elementi stanno esattamente a Spazio l'uno dall'altro e il gruppo si centra.
+- **Griglia sceglie righe e colonne** che rendono gli elementi più grandi, invece di usare sempre una griglia il più possibile quadrata: su un canvas verticale due webcam vanno una sopra l'altra a tutta larghezza, tre quadrati su un canvas 16:9 in una riga.
+- Nel pannello i pulsanti delle categorie (Allinea, Disponi, Copia e incolla, Guide) stanno in colonna, uno sotto l'altro.
+- Il filtro si chiama **SimpleTools** nell'elenco dei filtri di OBS. I filtri già aggiunti mantengono il loro nome e funzionano come prima.
+
+Le scene e le impostazioni esistenti restano valide.
+
+---
+
+- **Crop to proportions.** On the Arrange page, the **Proportions** row crops the selected elements to 16:9, 4:3, 1:1, 4:5 or 9:16, and the circular arrow removes the crop. The crop is the largest with those proportions, centred on what the element shows now; the content is not distorted, keeps its scale and stays centred where it was. With Style as the last filter, corners, stroke and shadow follow the new crop. One undo step.
+- **Arrange keeps to the Spacing.** The layouts put each element in the middle of a cell: when the cell's proportions differed from the element's, more space than chosen was left between elements (for example about 190 px instead of 20 between two webcams in Main and column). Now the elements are exactly the Spacing apart and the group is centred.
+- **Grid chooses the rows and columns** that make the elements largest, instead of always the squarest grid: on a vertical canvas two webcams go one above the other at full width, three squares on a 16:9 canvas in one row.
+- In the panel the category buttons (Align, Arrange, Copy and paste, Guides) are in a column, one under the other.
+- The filter is called **SimpleTools** in OBS's list of filters. Filters already added keep their name and work as before.
+
+Existing scenes and settings stay valid.
+
 ## 0.1.2 — 10 dicembre 2026 · Pulsanti leggibili / Readable buttons
 
 - I nomi dei pulsanti del pannello (Allinea, Disponi, Copia e incolla, Guide) erano grigi come se fossero spenti; ora sono chiari come le loro icone.

@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 YearNorth
 // The parts without OBS: the room of the Style filter, where OBS draws an item (and keeping its
-// content in place when the room changes), align and distribute, arrange and resize, the locale
+// content in place when the room changes), align and distribute, arrange and resize, crop to
+// proportions, the locale
 // files.
 #include "model/align.hpp"
 #include "model/arrange.hpp"
+#include "model/aspect.hpp"
 #include "model/geometry.hpp"
 #include "model/guides.hpp"
 #include "model/locale-text.hpp"
 #include "model/style.hpp"
 
 #include <cmath>
+#include <cstdlib>
 #include <cstdio>
 
 using namespace simpletools;
@@ -233,33 +236,55 @@ void arrangeTests()
 	check(near(fit.scale, 4, 1e-9) && sameRect(applied({10, 10, 110, 60}, fit), {0, 100, 400, 300}),
 	      "fit: as large as fits, centred");
 
-	// Four webcams, given in a muddled order: the grid follows where they are.
+	// Four webcams, given in a muddled order: the grid follows where they are. 160 x 90 into a
+	// 950 x 530 share: 942.22 x 530, packed 20 apart and centred.
 	const std::vector<Rect> four = {{1000, 600, 1160, 690}, {0, 0, 160, 90}, {0, 600, 160, 690}, {1000, 0, 1160, 90}};
-	const auto cells = arrange::cells(four, Layout::Grid, canvas, 20);
-	check(sameRect(cells[1], {0, 0, 950, 530}) && sameRect(cells[3], {970, 0, 1920, 530}) &&
-		      sameRect(cells[2], {0, 550, 950, 1080}) && sameRect(cells[0], {970, 550, 1920, 1080}),
-	      "grid 2 x 2 in reading order");
+	const double w16 = 530.0 * 16 / 9, x0 = (1920 - 2 * w16 - 20) / 2;
+	const auto p4 = arrange::places(four, Layout::Grid, canvas, 20);
+	check(sameRect(p4[1], {x0, 0, x0 + w16, 530}) && sameRect(p4[3], {x0 + w16 + 20, 0, x0 + 2 * w16 + 20, 530}) &&
+		      sameRect(p4[2], {x0, 550, x0 + w16, 1080}) && sameRect(p4[0], {x0 + w16 + 20, 550, x0 + 2 * w16 + 20, 1080}),
+	      "grid 2 x 2 in reading order, exactly the spacing apart");
 	const auto changes = arrange::arrange(four, Layout::Grid, canvas, 20);
-	// 160 x 90 into 950 x 530: the height limits, 530 / 90.
-	check(sameRect(applied(four[1], changes[1]), {475 - 471.1111, 0, 475 + 471.1111, 530}),
-	      "grid: 16:9 fitted into its cell, centred");
+	check(sameRect(applied(four[1], changes[1]), p4[1], 0.05), "arrange takes each element to its place");
 
-	const std::vector<Rect> three = {{0, 0, 100, 100}, {200, 0, 300, 100}, {400, 0, 500, 100}};
-	const auto c3 = arrange::cells(three, Layout::Grid, canvas, 20);
-	check(sameRect(c3[2], {485, 550, 1435, 1080}), "grid: a shorter last row is centred");
+	const std::vector<Rect> three = {{0, 0, 160, 90}, {200, 0, 360, 90}, {400, 0, 560, 90}};
+	const auto p3 = arrange::places(three, Layout::Grid, canvas, 20);
+	check(sameRect(p3[2], {(1920 - w16) / 2, 550, (1920 + w16) / 2, 1080}), "grid: a shorter last row is centred");
 
-	const auto row = arrange::cells({{500, 0, 600, 50}, {0, 0, 100, 50}}, Layout::Row, canvas, 20);
-	check(sameRect(row[1], {0, 0, 950, 1080}) && sameRect(row[0], {970, 0, 1920, 1080}), "row: left to right");
+	const std::vector<Rect> squares = {{0, 0, 100, 100}, {200, 0, 300, 100}, {400, 0, 500, 100}};
+	const auto sq = arrange::places(squares, Layout::Grid, canvas, 20);
+	const double side = (1920 - 40) / 3.0;
+	check(sameRect(sq[0], {0, (1080 - side) / 2, side, (1080 + side) / 2}) && near(sq[1].left - sq[0].right, 20, 1e-6),
+	      "grid: three squares in one row, where they are largest");
+
+	// A vertical canvas: two webcams one above the other at full width, not side by side and small.
+	const Rect vertical{0, 0, 1080, 1920};
+	const auto pv = arrange::places({{0, 0, 160, 90}, {300, 0, 460, 90}}, Layout::Grid, vertical, 20);
+	check(sameRect(pv[0], {0, 342.5, 1080, 950}) && sameRect(pv[1], {0, 970, 1080, 1577.5}),
+	      "grid on a vertical canvas: one column");
+
+	const auto row = arrange::places({{500, 0, 600, 50}, {0, 0, 100, 50}}, Layout::Row, canvas, 20);
+	check(sameRect(row[1], {0, 302.5, 950, 777.5}) && sameRect(row[0], {970, 302.5, 1920, 777.5}),
+	      "row: left to right, centred");
 
 	const std::vector<Rect> talk = {{0, 0, 400, 300}, {0, 0, 1920, 1080}, {0, 500, 400, 800}};
-	const auto t = arrange::cells(talk, Layout::MainAndColumn, canvas, 30);
-	check(sameRect(t[1], {0, 0, 1260, 1080}), "main and column: the largest on the left");
-	check(sameRect(t[0], {1290, 0, 1920, 525}) && sameRect(t[2], {1290, 555, 1920, 1080}),
-	      "main and column: the others in a column, top to bottom");
-	const auto m = arrange::cells(talk, Layout::ColumnAndMain, canvas, 30);
-	check(sameRect(m[1], {660, 0, 1920, 1080}), "column and main: the largest on the right");
-	check(sameRect(m[0], {0, 0, 630, 525}) && sameRect(m[2], {0, 555, 630, 1080}),
+	const auto t = arrange::places(talk, Layout::MainAndColumn, canvas, 30);
+	check(sameRect(t[1], {0, 185.625, 1260, 894.375}), "main and column: the largest on the left");
+	check(sameRect(t[0], {1290, 52.5, 1920, 525}) && sameRect(t[2], {1290, 555, 1920, 1027.5}),
+	      "main and column: the others in a column, top to bottom, 30 apart");
+	const auto m = arrange::places(talk, Layout::ColumnAndMain, canvas, 30);
+	check(sameRect(m[1], {660, 185.625, 1920, 894.375}), "column and main: the largest on the right");
+	check(sameRect(m[0], {0, 52.5, 630, 525}) && sameRect(m[2], {0, 555, 630, 1027.5}),
 	      "column and main: the others in a column on the left");
+
+	// Slides and two webcams: the webcams 20 apart, not spread over the column's height.
+	const auto slides = arrange::places({{0, 0, 1920, 1080}, {0, 0, 160, 90}, {0, 200, 160, 290}},
+					    Layout::MainAndColumn, canvas, 20);
+	check(near(slides[2].top - slides[1].bottom, 20, 1e-6) && near(slides[1].left - slides[0].right, 20, 1e-6),
+	      "main and column: exactly the spacing between the elements");
+	check(near(slides[0].centerY(), 540, 1e-6) && near((slides[1].top + slides[2].bottom) / 2, 540, 1e-6) &&
+		      near(slides[0].left - canvas.left, canvas.right - slides[2].right, 1e-6),
+	      "main and column: the group centred");
 
 	const auto same = arrange::matchSize({{0, 0, 100, 50}, {10, 10, 410, 110}}, align::Axis::Horizontal, 200);
 	check(near(same[0].scale, 2, 1e-9) && near(same[1].scale, 0.5, 1e-9) && same[0].dx == 0,
@@ -390,6 +415,42 @@ void guidesTests()
 	check(v.scale == 1 && v.x == (int)((980 - 1920) / 2.0f) - 100 + 10, "preview at 100 %, scrolled");
 }
 
+void aspectTests()
+{
+	using aspect::Crop;
+	// A 1920 x 1080 webcam to 1:1: a 1080 square in the middle.
+	Crop c = aspect::cropTo(1920, 1080, {}, 1.0);
+	check(c == Crop{420, 0, 420, 0}, "1:1 from 16:9, centred");
+	// To 9:16: 608 wide (1080 * 9 / 16 = 607.5, rounded).
+	c = aspect::cropTo(1920, 1080, {}, 9.0 / 16.0);
+	check(c.top == 0 && c.bottom == 0 && 1920 - c.left - c.right == 608 && std::abs(c.left - c.right) <= 1,
+	      "9:16 from 16:9, centred");
+	// To 4:3 from 16:9, then back to 16:9: the crop goes away.
+	c = aspect::cropTo(1920, 1080, {}, 4.0 / 3.0);
+	check(c == Crop{240, 0, 240, 0}, "4:3 from 16:9");
+	check(aspect::cropTo(1920, 1080, c, 16.0 / 9.0) == Crop{}, "back to the source's proportions: no crop");
+	// A taller ratio on a 4:3 source cuts the height, not the width.
+	c = aspect::cropTo(1440, 1080, {}, 16.0 / 9.0);
+	check(c.left == 0 && c.right == 0 && 1080 - c.top - c.bottom == 810 && c.top == 135, "16:9 from 4:3");
+	// Framed off centre: the new crop keeps the centre of what is visible.
+	c = aspect::cropTo(1920, 1080, {1000, 0, 0, 0}, 1.0);
+	check(c == Crop{840, 0, 0, 0}, "framing on the right kept, stopped by the right edge");
+	c = aspect::cropTo(1920, 1080, {200, 0, 1000, 0}, 1.0);
+	check(c == Crop{20, 0, 820, 0}, "off-centre framing kept");
+	c = aspect::cropTo(1920, 1080, {0, 0, 1500, 0}, 1.0);
+	check(c == Crop{0, 0, 840, 0}, "framing on the left kept, stopped by the left edge");
+	// Nothing to do with nothing to crop or no ratio.
+	check(aspect::cropTo(0, 1080, {}, 1.0) == Crop{}, "empty content: no crop");
+	check(aspect::cropTo(1920, 1080, {420, 0, 420, 0}, 0) == Crop{}, "no ratio: crop taken away");
+	// The crop always leaves the asked proportions, within a pixel.
+	for (double r : {16.0 / 9.0, 4.0 / 3.0, 1.0, 4.0 / 5.0, 9.0 / 16.0}) {
+		c = aspect::cropTo(1280, 720, {13, 7, 101, 3}, r);
+		const double w = 1280 - c.left - c.right, h = 720 - c.top - c.bottom;
+		check(std::fabs(w / h - r) * h <= 1.0 && c.left >= 0 && c.right >= 0 && c.top >= 0 && c.bottom >= 0,
+		      "proportions kept, crop inside the content");
+	}
+}
+
 void localeTests()
 {
 	const auto texts = localetext::parse("A=\"one\"\n; comment\nB=\"two \\\"quoted\\\"\"\n");
@@ -407,6 +468,7 @@ int main()
 	geometryTests();
 	alignTests();
 	arrangeTests();
+	aspectTests();
 	scaleTests();
 	guidesTests();
 	localeTests();

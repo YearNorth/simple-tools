@@ -13,4 +13,4 @@ OBS Studio **33.0.1**. macOS: Apple Silicon, ad hoc signed, not notarized. Windo
 
 **Windows:** con OBS chiuso copia la cartella / with OBS closed copy the folder `simple-tools` in / into `C:\ProgramData\obs-studio\plugins\` → `plugins\simple-tools\bin\64bit\simple-tools.dll`.
 
-Riavvia OBS. Il filtro è in **Filtri → + → Stile (SimpleTools)**; il pannello in **Pannelli → SimpleTools**. / Restart OBS. The filter is in **Filters → + → Style (SimpleTools)**; the panel in **Docks → SimpleTools**.
+Riavvia OBS. Il filtro è in **Filtri → + → SimpleTools**; il pannello in **Pannelli → SimpleTools**. / Restart OBS. The filter is in **Filters → + → SimpleTools**; the panel in **Docks → SimpleTools**.

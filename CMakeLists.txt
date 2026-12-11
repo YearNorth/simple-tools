@@ -4,7 +4,7 @@
 # macOS arm64 links to the OBS.app installed on this Mac; Windows x64/ARM64 is cross-compiled with
 # clang-cl (cmake/*-clang-cl.cmake).
 cmake_minimum_required(VERSION 3.24)
-project(simple-tools VERSION 0.1.2 LANGUAGES CXX)
+project(simple-tools VERSION 0.2.0 LANGUAGES CXX)
 # The OBS release this plugin is built and verified against (same as the rest of the suite).
 set(SIMPLETOOLS_TESTED_OBS "33.0.1")
 
@@ -80,6 +80,7 @@ add_library(st-model STATIC
   src/model/geometry.cpp src/model/geometry.hpp
   src/model/align.cpp src/model/align.hpp
   src/model/arrange.cpp src/model/arrange.hpp
+  src/model/aspect.cpp src/model/aspect.hpp
   src/model/guides.cpp src/model/guides.hpp
   src/model/locale-text.cpp src/model/locale-text.hpp)
 target_include_directories(st-model PUBLIC src)
@@ -97,7 +98,6 @@ add_library(simple-tools MODULE
   src/ui/look.cpp src/ui/look.hpp
   src/ui/align-dock.cpp src/ui/align-dock.hpp
   src/ui/guides-section.cpp src/ui/guides-section.hpp
-  src/ui/flow-layout.cpp src/ui/flow-layout.hpp
   src/ui/icons.cpp src/ui/icons.hpp
   src/ui/category-page.cpp src/ui/category-page.hpp
   "${_effects_header}")

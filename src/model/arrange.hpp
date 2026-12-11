@@ -23,20 +23,22 @@ struct Change {
 Change fitInto(const align::Rect &rect, const align::Rect &cell);
 
 enum class Layout {
-	Grid,       // As square as possible; a last row with fewer elements is centred.
+	Grid,       // The rows and columns that make the elements largest; a last row with fewer is centred.
 	Row,        // Side by side, in their order from left to right.
 	Column,     // One above the other, in their order from top to bottom.
-	MainAndColumn, // The largest on the left, two thirds wide; the others in a column on the right.
+	MainAndColumn, // The largest on the left, about two thirds wide; the others in a column on the right.
 	ColumnAndMain, // The same, mirrored: the column on the left, the largest on the right.
 };
-// Width of the main element in MainAndColumn, as a part of the area's width less the gap.
+// Width of the main element's share in MainAndColumn, as a part of the area's width less the gap.
 inline constexpr double kMainWidth = 2.0 / 3.0;
 
-// The cells the elements go into, one for each, in the order of `rects`.
-std::vector<align::Rect> cells(const std::vector<align::Rect> &rects, Layout layout, const align::Rect &area,
-			       double gap);
+// Where each element goes, in the order of `rects`, with its own proportions. Each is as large as
+// fits in its share of `area`; then they are packed with exactly `gap` between neighbours (and
+// between rows), and the whole group is centred in `area`.
+std::vector<align::Rect> places(const std::vector<align::Rect> &rects, Layout layout, const align::Rect &area,
+				double gap);
 
-// Each element fitted into its cell.
+// Each element taken to its place.
 std::vector<Change> arrange(const std::vector<align::Rect> &rects, Layout layout, const align::Rect &area,
 			    double gap);
 

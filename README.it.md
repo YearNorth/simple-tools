@@ -8,7 +8,7 @@ Strumenti semplici per impaginare bene in OBS Studio: un filtro solo, **Stile**,
 - **Il contenuto resta dov'è.** Bordo, ombra e bagliore hanno bisogno di spazio fuori dalla sorgente: il filtro allarga la sorgente di quello spazio e sposta indietro i suoi elementi nelle scene della stessa misura, così il contenuto non si muove. Se disattivi o togli il filtro, tutto torna com'era.
 - **Pannello SimpleTools**: quattro pulsanti, **Allinea**, **Disponi**, **Copia e incolla** e **Guide**. Ognuno apre la pagina della sua categoria dentro il pannello, che resta aperta mentre lavori finché non torni indietro con la ×.
 - **Allinea**: al canvas, alla selezione o al canvas meno un margine; a sinistra, al centro, a destra, in alto, in mezzo, in basso.
-- **Disponi**: distribuisci in orizzontale o in verticale, stessa larghezza e stessa altezza, e le disposizioni griglia, in riga, in colonna, principale e colonna, colonna e principale. Gli elementi si ingrandiscono o si riducono senza deformarsi.
+- **Disponi**: distribuisci in orizzontale o in verticale, stessa larghezza e stessa altezza, ritaglia a proporzione (16:9, 4:3, 1:1, 4:5, 9:16), e le disposizioni griglia, in riga, in colonna, principale e colonna, colonna e principale. Gli elementi si ingrandiscono o si riducono senza deformarsi.
 - **Copia e incolla**: lo stile di un elemento, oppure la sua trasformazione (posizione, dimensione, rotazione, ritaglio), su altri elementi.
 - **Guide** nella preview di OBS, mai in uscita: righelli accanto alla preview (che non ne coprono nessuna parte), guide da trascinare dai righelli, terzi, centro, aree di sicurezza e griglia; **Aggancia** porta l'elemento che stai trascinando sulla linea più vicina o sul bordo o il centro di un altro elemento.
 - Ogni comando del pannello è un passo dell'annulla di OBS.
@@ -40,7 +40,7 @@ Riavvia OBS.
 
 ## Uso
 
-1. **Stile**: clic destro su una sorgente o una scena → **Filtri** → **+** → **Stile (SimpleTools)**. Attiva i gruppi che ti servono: Angoli arrotondati, Bordo, Ombra, Bagliore esterno, Bagliore interno, Sfocatura.
+1. **Stile**: clic destro su una sorgente o una scena → **Filtri** → **+** → **SimpleTools** (il filtro Stile ha questo nome nell'elenco dei filtri). Attiva i gruppi che ti servono: Angoli arrotondati, Bordo, Ombra, Bagliore esterno, Bagliore interno, Sfocatura.
 2. **Pannello**: **Pannelli → SimpleTools**. Seleziona uno o più elementi nella scena, apri **Allinea**, scegli a cosa allinearli e premi un pulsante.
 
 La guida completa è in [italiano](docs/GUIDA_IT.md) e in [inglese](docs/GUIDE_EN.md).
@@ -50,7 +50,7 @@ Il pannello è piccolo: un pulsante per categoria apre i suoi comandi in una pag
 | Pannello | Cosa fa |
 | --- | --- |
 | Allinea | Allinea a Canvas, Selezione (un elemento da solo va sul canvas) o Margini (il canvas meno un margine in pixel); a sinistra, centra in orizzontale, a destra, in alto, centra in verticale, in basso |
-| Disponi | Distribuisci in orizzontale o in verticale con spazio uguale; Stessa larghezza, Stessa altezza (come il più grande); Griglia, In riga, In colonna, Principale e colonna, Colonna e principale, dentro il riferimento di Allinea a, con lo **Spazio** tra le caselle |
+| Disponi | Distribuisci in orizzontale o in verticale con spazio uguale; Stessa larghezza, Stessa altezza (come il più grande); Proporzioni: ritaglia a 16:9, 4:3, 1:1, 4:5 o 9:16, oppure togli il ritaglio; Griglia, In riga, In colonna, Principale e colonna, Colonna e principale, dentro il riferimento di Allinea a, con lo **Spazio** tra gli elementi |
 | Copia e incolla | Stile: Copia, Incolla. Trasformazione: Copia, Incolla, come nel menu di OBS |
 | Guide | Mostra (l'occhio); Righello (con il pulsante che toglie tutte le guide), Terzi, Centro, Aree di sicurezza (93 % e 90 %), Griglia (colonne × righe), Aggancia mentre trascini |
 | i | Informazioni |

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 YearNorth
 #include "obs/scene-items.hpp"
 
+#include "model/aspect.hpp"
 #include "model/geometry.hpp"
 #include "obs/style-filter.hpp"
 
@@ -416,6 +417,72 @@ int pasteTransform(obs_source_t *scene, const std::vector<Element> &elements, co
 		obs_sceneitem_set_info2(e.item, &transform.info);
 		obs_sceneitem_set_crop(e.item, &transform.crop);
 		obs_sceneitem_defer_update_end(e.item);
+		changed++;
+	}
+	obs_data_t *after = obs_scene_save_transform_states(s, false);
+	if (changed > 0 && before && after)
+		obs_frontend_add_undo_redo_action(action.toUtf8().constData(), obs_scene_load_transform_states,
+						  obs_scene_load_transform_states, obs_data_get_json(before),
+						  obs_data_get_json(after), false);
+	obs_data_release(before);
+	obs_data_release(after);
+	return changed;
+}
+
+int cropTo(obs_source_t *scene, const std::vector<Element> &elements, double ratio, const QString &action)
+{
+	obs_scene_t *s = scene ? obs_scene_from_source(scene) : nullptr;
+	if (!s)
+		return 0;
+	obs_data_t *before = obs_scene_save_transform_states(s, false);
+	int changed = 0;
+	for (const Element &e : elements) {
+		if (e.locked)
+			continue;
+		obs_source_t *source = obs_sceneitem_get_source(e.item);
+		const int width = (int)obs_source_get_width(source);
+		const int height = (int)obs_source_get_height(source);
+		// The crop is worked out on the content, without the room the Style filter adds.
+		const style::Padding room = stylefilter::sourceRoom(source);
+		const bool follows = stylefilter::followsCrop(source);
+		const int contentW = width - room.left - room.right;
+		const int contentH = height - room.top - room.bottom;
+		if (contentW < 2 || contentH < 2)
+			continue;
+		obs_sceneitem_crop crop;
+		obs_sceneitem_get_crop(e.item, &crop);
+		// With Style as the last filter the item's crop cuts the content and the room stays round
+		// it; otherwise the crop cuts the room first.
+		const aspect::Crop current =
+			follows ? aspect::Crop{crop.left, crop.top, crop.right, crop.bottom}
+				: aspect::Crop{std::max(0, crop.left - room.left), std::max(0, crop.top - room.top),
+					       std::max(0, crop.right - room.right), std::max(0, crop.bottom - room.bottom)};
+		const aspect::Crop next = aspect::cropTo(contentW, contentH, current, ratio);
+		if (next == current)
+			continue;
+		obs_sceneitem_crop out;
+		if (follows) {
+			out = {next.left, next.top, next.right, next.bottom};
+		} else {
+			// A side not cut keeps whatever part of the room was cut by hand.
+			out.left = next.left ? next.left + room.left : std::min(crop.left, room.left);
+			out.top = next.top ? next.top + room.top : std::min(crop.top, room.top);
+			out.right = next.right ? next.right + room.right : std::min(crop.right, room.right);
+			out.bottom = next.bottom ? next.bottom + room.bottom : std::min(crop.bottom, room.bottom);
+		}
+		// What the element shows stays centred where it was on the canvas.
+		const double cx = e.content.centerX(), cy = e.content.centerY();
+		obs_sceneitem_set_crop(e.item, &out);
+		obs_sceneitem_force_update_transform(e.item);
+		Element now = measure(e.item, e.group);
+		const vec2 delta = localDelta(e.group, cx - now.content.centerX(), cy - now.content.centerY());
+		obs_sceneitem_release(now.item);
+		obs_sceneitem_release(now.group);
+		vec2 pos;
+		obs_sceneitem_get_pos(e.item, &pos);
+		pos.x += delta.x;
+		pos.y += delta.y;
+		obs_sceneitem_set_pos(e.item, &pos);
 		changed++;
 	}
 	obs_data_t *after = obs_scene_save_transform_states(s, false);

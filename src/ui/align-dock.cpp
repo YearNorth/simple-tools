@@ -7,7 +7,6 @@
 #include "obs/style-presets.hpp"
 #include "ui/about.hpp"
 #include "ui/guides-section.hpp"
-#include "ui/flow-layout.hpp"
 #include "ui/icons.hpp"
 #include "ui/look.hpp"
 #include "ui/category-page.hpp"
@@ -200,6 +199,35 @@ AlignDock::AlignDock(QWidget *parent) : QWidget(parent)
 	connect(height, &QPushButton::clicked, this, [this, heightName] { matchSize(align::Axis::Vertical, heightName); });
 	sizeButtons_ = {width, height};
 	arrangePage->addRow(text("Dock.Size"), group({width, height}));
+	// Crop to proportions: short text buttons, the usual ratios, and one that takes the crop away.
+	struct AspectChoice {
+		const char *label;
+		double ratio;
+	};
+	const AspectChoice aspects[] = {{"16:9", 16.0 / 9.0}, {"4:3", 4.0 / 3.0}, {"1:1", 1.0}, {"4:5", 4.0 / 5.0}, {"9:16", 9.0 / 16.0}};
+	auto *aspectsBox = new QWidget;
+	auto *aspectsRow = new QHBoxLayout(aspectsBox);
+	aspectsRow->setContentsMargins(0, 0, 0, 0);
+	aspectsRow->setSpacing(2);
+	const QString aspectTip = nl + text("Dock.Aspect.Tip");
+	for (const AspectChoice &c : aspects) {
+		const QString label = QString::fromLatin1(c.label);
+		const QString name = text("Dock.Aspect.Name").arg(label);
+		auto *button = look::textToggle(label, name + aspectTip);
+		button->setCheckable(false);
+		const double ratio = c.ratio;
+		connect(button, &QPushButton::clicked, this, [this, ratio, name] { cropTo(ratio, name); });
+		cropButtons_.append(button);
+		aspectsRow->addWidget(button);
+	}
+	const QString fullName = text("Dock.Aspect.Full");
+	auto *full = look::iconButton(look::icon::reset, fullName + nl + text("Dock.Aspect.Full.Tip"), QStringLiteral("x"));
+	connect(full, &QPushButton::clicked, this, [this, fullName] { cropTo(0, fullName); });
+	cropButtons_.append(full);
+	aspectsRow->addSpacing(4);
+	aspectsRow->addWidget(full);
+	aspectsRow->addStretch(1);
+	arrangePage->addRow(text("Dock.Aspect"), aspectsBox);
 	const QString arrangeTip = nl + text("Dock.Arrange.Tip");
 	auto *layoutsBox = new QWidget;
 	auto *layoutsRow = new QHBoxLayout(layoutsBox);
@@ -244,15 +272,16 @@ AlignDock::AlignDock(QWidget *parent) : QWidget(parent)
 	connect(guides_, &GuidesSection::changed, this, [this] { save(); });
 	guides_->fill(guidesPage);
 
-	// The first page: one button per category, and information on the right. Each category opens
-	// as a page in the panel's place, and its x comes back here.
+	// The first page: one button per category, one under the other, and information on the right.
+	// Each category opens as a page in the panel's place, and its x comes back here.
 	stack_ = new QStackedWidget;
 	auto *home = new QWidget;
 	auto *header = new QHBoxLayout(home);
 	header->setContentsMargins(0, 0, 0, 0);
 	header->setSpacing(6);
 	auto *categoriesBox = new QWidget;
-	auto *categories = new FlowLayout(categoriesBox, 4, 4);
+	auto *categories = new QVBoxLayout(categoriesBox);
+	categories->setSpacing(4);
 	categories->setContentsMargins(0, 0, 0, 0);
 	stack_->addWidget(home);
 	auto category = [&](const char *icon, const char *key, CategoryPage *page) {
@@ -404,6 +433,8 @@ void AlignDock::refresh()
 		b->setEnabled(count > 0);
 	for (QPushButton *b : sizeButtons_)
 		b->setEnabled(count > 1);
+	for (QPushButton *b : cropButtons_)
+		b->setEnabled(count > 0);
 	copyButton_->setEnabled(count == 1);
 	pasteButton_->setEnabled(count > 0 && !copied_.empty());
 	copyTransformButton_->setEnabled(count == 1);
@@ -539,6 +570,17 @@ void AlignDock::matchSize(align::Axis axis, const QString &action)
 	auto changes = arrange::matchSize(rects, axis, axis == align::Axis::Horizontal ? r.width() : r.height());
 	changes[(size_t)from] = {};
 	sceneitems::transform(elements, changes, true, QStringLiteral("SimpleTools: ") + action);
+	sceneitems::releaseAll(elements);
+	refresh();
+}
+
+void AlignDock::cropTo(double ratio, const QString &action)
+{
+	obs_source_t *scene = sceneitems::editedScene();
+	std::vector<sceneitems::Element> elements = sceneitems::selected(scene);
+	if (!elements.empty())
+		sceneitems::cropTo(scene, elements, ratio, QStringLiteral("SimpleTools: ") + action);
+	obs_source_release(scene);
 	sceneitems::releaseAll(elements);
 	refresh();
 }

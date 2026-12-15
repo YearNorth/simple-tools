@@ -74,7 +74,7 @@ int pasteTransform(obs_source_t *scene, const std::vector<Element> &elements, co
 
 // Crops each element's content to the proportions `ratio` (width / height; 0 or less takes the
 // crop away), centred on what it shows now (src/model/aspect.hpp). The content keeps its scale and
-// its centre on the canvas. One step of OBS's undo; locked elements are left alone. Returns how
+// its centre on the canvas; an element in a bounding box leaves it for the scale it draws at. One step of OBS's undo; locked elements are left alone. Returns how
 // many changed.
 int cropTo(obs_source_t *scene, const std::vector<Element> &elements, double ratio, const QString &action);
 

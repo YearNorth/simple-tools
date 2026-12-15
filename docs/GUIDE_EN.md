@@ -89,7 +89,7 @@ The **Arrange** page has:
 
 - **Distribute**, horizontally or vertically: the same space between the elements, with the first and the last still; with Canvas or Margins the elements go from one edge to the other. It needs at least two elements.
 - **Size**: gives all selected elements the width, or the height, of the largest. Elements are not distorted and stay centred where they are.
-- **Proportions**: crops the selected elements to 16:9, 4:3, 1:1, 4:5 or 9:16. The crop is the largest with those proportions, centred on what the element shows now: a webcam framed to one side stays framed that way. The content is not distorted, keeps its scale and stays centred where it was; the room Style adds for shadow and glow does not count. The button with the circular arrow removes the crop. With Style as the last filter, corners, stroke and shadow follow the new crop (section 4.5): for example a 1:1 webcam with rounded corners. One undo step for all the elements.
+- **Proportions**: crops the selected elements to 16:9, 4:3, 1:1, 4:5 or 9:16. The crop is the largest with those proportions, centred on what the element shows now: a webcam framed to one side stays framed that way. The content is not distorted, keeps its scale and stays centred where it was; the room Style adds for shadow and glow does not count. The proportions are those you see on the canvas. An element in a bounding box leaves it for the scale it is drawn at, so the box does not refit it (Ctrl+Z brings it back). The button with the circular arrow removes the crop. With Style as the last filter, corners, stroke and shadow follow the new crop (section 4.5): for example a 1:1 webcam with rounded corners. One undo step for all the elements.
 - **Layout**: the elements are scaled up or down without distortion, as large as they can be inside the Align to reference; then they move together until they are exactly the **Spacing** apart, and the group is centred.
   - **Grid**: the rows and columns that make the elements largest. On a vertical canvas two webcams go one above the other at full width; three squares on a 16:9 canvas go in one row. A last row with fewer elements is centred. Elements take their places in reading order.
   - **In a row** and **In a column**: side by side, or one above the other.
@@ -161,7 +161,7 @@ First remove the Style filters from your sources, so element positions go back t
 
 If you uninstall and leave the filters, elements stay offset by the room the filter added: OBS shows the source without the filter and the content moves a few pixels up and to the left.
 
-## 9. Limits of version 0.2.2
+## 9. Limits of version 0.2.3
 
 - Dragged guides and safe areas are the same in every scene.
 - Arrange starts from the elements' current size and does not remember the layout: after adding an element, press the layout again.

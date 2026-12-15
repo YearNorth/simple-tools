@@ -89,7 +89,7 @@ La pagina **Disponi** ha:
 
 - **Distribuisci**, in orizzontale o in verticale: lo stesso spazio tra gli elementi, con il primo e l'ultimo fermi; con Canvas o Margini gli elementi vanno da un bordo all'altro. Servono almeno due elementi.
 - **Dimensione**: dà a tutti gli elementi selezionati la larghezza, o l'altezza, del più grande. Gli elementi non si deformano e restano centrati dove sono.
-- **Proporzioni**: ritaglia gli elementi selezionati a 16:9, 4:3, 1:1, 4:5 o 9:16. Il ritaglio è il più grande possibile con quelle proporzioni, centrato su ciò che l'elemento mostra ora: una webcam inquadrata di lato resta inquadrata così. Il contenuto non si deforma, mantiene la sua scala e resta centrato dov'era; ombra e bagliore aggiunti da Stile non contano. Il pulsante con la freccia circolare toglie il ritaglio. Con Stile come ultimo filtro, angoli, bordo e ombra seguono il nuovo ritaglio (sezione 4.5): per esempio una webcam 1:1 con angoli arrotondati. Un solo passo di annulla per tutti gli elementi.
+- **Proporzioni**: ritaglia gli elementi selezionati a 16:9, 4:3, 1:1, 4:5 o 9:16. Il ritaglio è il più grande possibile con quelle proporzioni, centrato su ciò che l'elemento mostra ora: una webcam inquadrata di lato resta inquadrata così. Il contenuto non si deforma, mantiene la sua scala e resta centrato dov'era; ombra e bagliore aggiunti da Stile non contano. Le proporzioni sono quelle che vedi sul canvas. Un elemento dentro un riquadro di delimitazione lo lascia per la scala a cui è disegnato, così il riquadro non lo riadatta (con Ctrl+Z torna com'era). Il pulsante con la freccia circolare toglie il ritaglio. Con Stile come ultimo filtro, angoli, bordo e ombra seguono il nuovo ritaglio (sezione 4.5): per esempio una webcam 1:1 con angoli arrotondati. Un solo passo di annulla per tutti gli elementi.
 - **Disposizione**: gli elementi si ingrandiscono o si riducono senza deformarsi, il più possibile dentro il riferimento di Allinea a; poi si avvicinano fino a stare esattamente a **Spazio** l'uno dall'altro, e il gruppo si centra.
   - **Griglia**: le righe e le colonne che rendono gli elementi più grandi. Su un canvas verticale due webcam vanno una sopra l'altra a tutta larghezza; tre quadrati su un canvas 16:9 vanno in una riga. Un'ultima riga con meno elementi si centra. Gli elementi prendono il posto nell'ordine in cui si leggono.
   - **In riga** e **In colonna**: uno accanto all'altro, o uno sopra l'altro.
@@ -161,7 +161,7 @@ Prima togli i filtri Stile dalle sorgenti, così la posizione degli elementi tor
 
 Se disinstalli lasciando i filtri, gli elementi restano spostati dello spazio che il filtro aggiungeva: OBS mostra la sorgente senza filtro e il contenuto si sposta di qualche pixel verso l'alto a sinistra.
 
-## 9. Limiti della versione 0.2.2
+## 9. Limiti della versione 0.2.3
 
 - Le guide trascinate e le aree di sicurezza sono le stesse in tutte le scene.
 - Disponi parte dalla misura attuale degli elementi e non ricorda la disposizione: se aggiungi un elemento, premi di nuovo la disposizione.

@@ -11,6 +11,7 @@
 #include <QKeyEvent>
 #include <QEvent>
 #include <QLabel>
+#include <QMouseEvent>
 #include <QPushButton>
 #include <QVBoxLayout>
 
@@ -95,17 +96,28 @@ public:
 	ClickToButton(QPushButton *button, QObject *parent) : QObject(parent), button_(button) {}
 
 protected:
-	bool eventFilter(QObject *, QEvent *event) override
+	// Like a button: a left press on the name, then letting go over it.
+	bool eventFilter(QObject *watched, QEvent *event) override
 	{
-		if (event->type() == QEvent::MouseButtonRelease && button_->isEnabled()) {
-			button_->click();
-			return true;
+		if (event->type() == QEvent::MouseButtonPress) {
+			pressed_ = static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton;
+			return pressed_;
+		}
+		if (event->type() == QEvent::MouseButtonRelease) {
+			auto *mouse = static_cast<QMouseEvent *>(event);
+			const bool click = pressed_ && mouse->button() == Qt::LeftButton &&
+					   static_cast<QWidget *>(watched)->rect().contains(mouse->position().toPoint());
+			pressed_ = false;
+			if (click && button_->isEnabled())
+				button_->click();
+			return click;
 		}
 		return false;
 	}
 
 private:
 	QPushButton *button_;
+	bool pressed_ = false;
 };
 } // namespace
 

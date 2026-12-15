@@ -458,6 +458,49 @@ int main(int argc, char **argv)
 		settle();
 	}
 
+	// ---- Bounding boxes: "Crop to bounds" and crop to proportions -----------------------------
+	{
+		obs_transform_info saved;
+		obs_sceneitem_get_info2(item, &saved);
+		obs_sceneitem_crop savedCrop;
+		obs_sceneitem_get_crop(item, &savedCrop);
+
+		obs_sceneitem_set_bounds_type(item, OBS_BOUNDS_SCALE_OUTER);
+		obs_sceneitem_set_bounds_alignment(item, OBS_ALIGN_CENTER);
+		vec2 box;
+		vec2_set(&box, 100.0f, 100.0f);
+		obs_sceneitem_set_bounds(item, &box);
+		obs_sceneitem_set_bounds_crop(item, true);
+		obs_sceneitem_force_update_transform(item);
+		obs_sceneitem_select(item, true);
+		obs_sceneitem_select(centred, false);
+		auto boxed = sceneitems::selected(sceneSource);
+		check(boxed.size() == 1 && std::fabs(boxed[0].visual.width() - 100) < 1.0 &&
+			      std::fabs(boxed[0].visual.height() - 100) < 1.0,
+		      "crop to bounds: the element measures as its bounding box, not the whole source");
+		sceneitems::releaseAll(boxed);
+
+		obs_sceneitem_set_bounds_crop(item, false);
+		obs_sceneitem_set_bounds_type(item, OBS_BOUNDS_STRETCH);
+		vec2_set(&box, 300.0f, 100.0f);
+		obs_sceneitem_set_bounds(item, &box);
+		obs_sceneitem_force_update_transform(item);
+		auto stretched = sceneitems::selected(sceneSource);
+		sceneitems::cropTo(sceneSource, stretched, 1.0, QStringLiteral("test"));
+		sceneitems::releaseAll(stretched);
+		auto square = sceneitems::selected(sceneSource);
+		check(square.size() == 1 && obs_sceneitem_get_bounds_type(item) == OBS_BOUNDS_NONE &&
+			      std::fabs(square[0].content.width() - square[0].content.height()) < 1.0,
+		      "crop to 1:1 in a stretching bounding box: the content shows square");
+		sceneitems::releaseAll(square);
+
+		obs_sceneitem_set_info2(item, &saved);
+		obs_sceneitem_set_bounds_crop(item, saved.crop_to_bounds);
+		obs_sceneitem_set_crop(item, &savedCrop);
+		obs_sceneitem_select(item, false);
+		settle();
+	}
+
 	// ---- Turning it off and removing it put everything back ------------------------------------
 	obs_source_set_enabled(style, false);
 	settle();

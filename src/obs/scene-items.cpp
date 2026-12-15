@@ -21,6 +21,71 @@ namespace {
 
 // ---- Measuring --------------------------------------------------------------------------------
 
+// What "Crop to bounds" cuts on top of the item's crop, worked out as OBS does
+// (obs-scene.c, calculate_bounds_data): OBS keeps it to itself. `cx` and `cy` are the source's
+// size less the item's crop.
+obs_sceneitem_crop boundsCrop(obs_sceneitem_t *item, double cx, double cy)
+{
+	obs_sceneitem_crop crop{};
+	obs_transform_info info;
+	obs_sceneitem_get_info2(item, &info);
+	const auto type = info.bounds_type;
+	if (!info.crop_to_bounds ||
+	    (type != OBS_BOUNDS_SCALE_OUTER && type != OBS_BOUNDS_SCALE_TO_WIDTH && type != OBS_BOUNDS_SCALE_TO_HEIGHT))
+		return crop;
+	double sx = info.scale.x, sy = info.scale.y;
+	const double w = cx * std::fabs(sx), h = cy * std::fabs(sy);
+	if (w <= 0 || h <= 0 || info.bounds.x <= 0 || info.bounds.y <= 0)
+		return crop;
+	double mul;
+	if (type == OBS_BOUNDS_SCALE_OUTER)
+		mul = !(info.bounds.x / info.bounds.y < w / h) ? info.bounds.x / w : info.bounds.y / h;
+	else if (type == OBS_BOUNDS_SCALE_TO_WIDTH)
+		mul = info.bounds.x / w;
+	else
+		mul = info.bounds.y / h;
+	sx *= mul;
+	sy *= mul;
+	const double width = cx * sx, height = cy * sy;
+	const double widthDiff = info.bounds.x - std::fabs(width), heightDiff = info.bounds.y - std::fabs(height);
+	if (!(widthDiff < -0.1 || heightDiff < -0.1))
+		return crop;
+	const bool cropWidth = widthDiff < -0.1;
+	const bool flipped = cropWidth ? width < 0 : height < 0;
+	const uint32_t align = info.bounds_alignment & (cropWidth ? OBS_ALIGN_LEFT | OBS_ALIGN_RIGHT
+								 : OBS_ALIGN_TOP | OBS_ALIGN_BOTTOM);
+	const double overdraw = std::fabs((cropWidth ? widthDiff : heightDiff) / (cropWidth ? sx : sy));
+	const double tl = (align & (OBS_ALIGN_TOP | OBS_ALIGN_LEFT))       ? 0.0
+			  : (align & (OBS_ALIGN_BOTTOM | OBS_ALIGN_RIGHT)) ? overdraw
+									    : overdraw / 2;
+	const int first = (int)std::lround(flipped ? overdraw - tl : tl);
+	const int second = (int)std::lround(flipped ? tl : overdraw - tl);
+	if (cropWidth) {
+		crop.left = first;
+		crop.right = second;
+	} else {
+		crop.top = first;
+		crop.bottom = second;
+	}
+	return crop;
+}
+
+// The item's crop plus what "Crop to bounds" cuts: together, what OBS leaves out of the source.
+obs_sceneitem_crop totalCrop(obs_sceneitem_t *item)
+{
+	obs_sceneitem_crop crop;
+	obs_sceneitem_get_crop(item, &crop);
+	obs_source_t *source = obs_sceneitem_get_source(item);
+	const double cx = std::max(0.0, (double)obs_source_get_width(source) - crop.left - crop.right);
+	const double cy = std::max(0.0, (double)obs_source_get_height(source) - crop.top - crop.bottom);
+	const obs_sceneitem_crop bounds = boundsCrop(item, cx, cy);
+	crop.left += bounds.left;
+	crop.top += bounds.top;
+	crop.right += bounds.right;
+	crop.bottom += bounds.bottom;
+	return crop;
+}
+
 vec3 transformed(const matrix4 &m, double x, double y)
 {
 	vec3 in, out;
@@ -64,9 +129,9 @@ Element measure(obs_sceneitem_t *item, obs_sceneitem_t *group)
 	e.id = obs_sceneitem_get_id(item);
 	e.locked = obs_sceneitem_locked(item);
 
-	// The drawing space of an item is its source after the crop (obs-scene.c, render_item).
-	obs_sceneitem_crop crop;
-	obs_sceneitem_get_crop(item, &crop);
+	// The drawing space of an item is its source after the crop and the bounds' crop
+	// (obs-scene.c, render_item).
+	const obs_sceneitem_crop crop = totalCrop(item);
 	const double width = obs_source_get_width(source);
 	const double height = obs_source_get_height(source);
 	const double cx = std::max(2.0, width - crop.left - crop.right);
@@ -449,15 +514,23 @@ int cropTo(obs_source_t *scene, const std::vector<Element> &elements, double rat
 		const int contentH = height - room.top - room.bottom;
 		if (contentW < 2 || contentH < 2)
 			continue;
-		obs_sceneitem_crop crop;
-		obs_sceneitem_get_crop(e.item, &crop);
+		// What is shown now, "Crop to bounds" included.
+		const obs_sceneitem_crop crop = totalCrop(e.item);
 		// With Style as the last filter the item's crop cuts the content and the room stays round
 		// it; otherwise the crop cuts the room first.
 		const aspect::Crop current =
 			follows ? aspect::Crop{crop.left, crop.top, crop.right, crop.bottom}
 				: aspect::Crop{std::max(0, crop.left - room.left), std::max(0, crop.top - room.top),
 					       std::max(0, crop.right - room.right), std::max(0, crop.bottom - room.bottom)};
-		const aspect::Crop next = aspect::cropTo(contentW, contentH, current, ratio);
+		// The scale it draws at, a bounding box's included: the proportions asked for are on the
+		// canvas, so a stretched element is cut to look as asked.
+		matrix4 draw;
+		obs_sceneitem_get_draw_transform(e.item, &draw);
+		vec2 scale;
+		obs_sceneitem_get_scale(e.item, &scale);
+		const double drawX = std::hypot(draw.x.x, draw.x.y), drawY = std::hypot(draw.y.x, draw.y.y);
+		const double sourceRatio = ratio > 0 && drawX > 0 && drawY > 0 ? ratio * drawY / drawX : ratio;
+		const aspect::Crop next = aspect::cropTo(contentW, contentH, current, sourceRatio);
 		if (next == current)
 			continue;
 		obs_sceneitem_crop out;
@@ -472,6 +545,14 @@ int cropTo(obs_source_t *scene, const std::vector<Element> &elements, double rat
 		}
 		// What the element shows stays centred where it was on the canvas.
 		const double cx = e.content.centerX(), cy = e.content.centerY();
+		// A bounding box would fit the new crop back into its own shape (stretched, or at another
+		// scale): it becomes the scale it draws at now, so the crop shows as asked.
+		if (obs_sceneitem_get_bounds_type(e.item) != OBS_BOUNDS_NONE) {
+			vec2 keep;
+			vec2_set(&keep, (float)std::copysign(drawX, scale.x), (float)std::copysign(drawY, scale.y));
+			obs_sceneitem_set_bounds_type(e.item, OBS_BOUNDS_NONE);
+			obs_sceneitem_set_scale(e.item, &keep);
+		}
 		obs_sceneitem_set_crop(e.item, &out);
 		obs_sceneitem_force_update_transform(e.item);
 		Element now = measure(e.item, e.group);

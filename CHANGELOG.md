@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.3 — 15 dicembre 2026 · Riquadri di delimitazione / Bounding boxes
+
+- Con «Ritaglia ai limiti» (OBS 31 e successivi) Allinea, Disponi, Stessa misura e l'aggancio misuravano l'elemento più grande di com'è disegnato; ora contano anche quel ritaglio.
+- Proporzioni su un elemento dentro un riquadro di delimitazione: OBS riadattava il ritaglio al riquadro (con «Allunga» una webcam 1:1 restava 16:9, schiacciata). Ora l'elemento lascia il riquadro per la scala a cui è disegnato, e le proporzioni sono quelle che vedi sul canvas.
+- Il nome di una categoria apre la pagina solo con il tasto sinistro, premuto e rilasciato sul nome.
+
+Tutto il resto è come nella 0.2.2.
+
+---
+
+- With "Crop to bounds" (OBS 31 and later) Align, Arrange, Same size and snap measured the element larger than it is drawn; now they count that crop too.
+- Proportions on an element in a bounding box: OBS fitted the crop back into the box (with "Stretch" a 1:1 webcam stayed 16:9, squashed). Now the element leaves the box for the scale it is drawn at, and the proportions are those you see on the canvas.
+- A category's name opens its page only with the left button, pressed and released on the name.
+
+Everything else is as in 0.2.2.
+
 ## 0.2.2 — 11 dicembre 2026 · Pagina Guide in ordine / Guides page in order
 
 - Nella pagina Guide le scritte (Mostra, Righello, Linee, Griglia, Aggancia) erano lontane dai loro pulsanti; ora stanno accanto, come nelle altre pagine.

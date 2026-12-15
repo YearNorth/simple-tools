@@ -33,7 +33,8 @@ Livelli di prova / test levels: **provato su hardware** (macchina vera, prodotto
 - Con un OBS diverso da quello di riferimento il plugin può non caricarsi: ABI e versione di Qt possono cambiare. / With an OBS other than the reference one the plugin may not load: ABI and Qt version can change.
 - I filtri lavorano in SDR (sRGB, 8 bit per canale); con un canvas HDR non sono provati. / The filters work in SDR (sRGB, 8 bits per channel); with an HDR canvas they are not tried.
 - Firma: Mac ad hoc, non notarizzato; Windows senza Authenticode. / Signature: Mac ad hoc, not notarized; Windows without Authenticode.
-- Durante le prove sul Mac, OBS si è chiuso una volta senza un rapporto di crash; non si è ripetuto e la causa non è nota. Se ti succede, scrivi a info@yearnorth.com con il log di OBS. / During the tests on the Mac, OBS closed once without a crash report; it did not happen again and the cause is not known. If it happens to you, write to info@yearnorth.com with the OBS log.
+
+La chiusura di OBS vista una volta sul Mac il 9 dicembre 2026 veniva da una versione di prova precedente alla 0.1.0: il rapporto di crash di macOS indica le finestre a comparsa del pannello, sostituite dalle pagine dentro il pannello prima della pubblicazione. Nessuna versione pubblicata contiene quel codice. / The OBS quit seen once on the Mac on 9 December 2026 came from a test build before 0.1.0: the macOS crash report points to the panel's pop-up windows, replaced by pages inside the panel before release. No published version contains that code.
 
 ## Test automatici / Automated tests
 
